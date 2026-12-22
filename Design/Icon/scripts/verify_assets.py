@@ -2,7 +2,7 @@
 """Validate the Chim app icon deliverables against the macOS AppIcon contract.
 
 Checks sources, JSON, filenames, pixel dimensions, RGBA mode, alpha channel,
-transparent surround, opaque center, the 824 px continuous body and preview.
+transparent surround, opaque center and the 824 px continuous body.
 Exits non-zero on the first failed group and prints a table of evidence.
 
 Usage: /opt/local/bin/python3 Design/Icon/scripts/verify_assets.py
@@ -159,19 +159,9 @@ def validate_catalog() -> None:
               "ChimIcon-1024.png differs from icon_512x512@2x.png")
 
 
-def validate_preview() -> None:
-    preview = ROOT / "preview.png"
-    check(preview.is_file(), "missing Design/Icon/preview.png")
-    if preview.is_file():
-        with Image.open(preview) as image:
-            check(image.size == (1800, 1180), f"preview size {image.size} != (1800, 1180)")
-            check(image.mode in ("RGB", "RGBA"), f"preview mode {image.mode}")
-
-
 def main() -> int:
     validate_sources()
     validate_catalog()
-    validate_preview()
 
     print(f"{'file':<24}{'pixels':>8}{'mode':>6}{'alpha':>12}  {'opaque bbox':<28}{'sha256':<12}")
     for _point, _scale, px, filename in EXPECTED:
@@ -183,15 +173,13 @@ def main() -> int:
             solid = bbox_of_alpha(alpha, 250)
             print(f"{filename:<24}{f'{px}x{px}':>8}{image.mode:>6}{str(alpha.getextrema()):>12}  "
                   f"{str(solid):<28}{sha256(path)[:12]:<12}")
-    with Image.open(ROOT / "preview.png") as preview:
-        print(f"{'preview.png':<24}{f'{preview.width}x{preview.height}':>8}{preview.mode:>6}  design review board")
     print()
     if failures:
         print(f"FAILED {len(failures)} of {checks} checks:")
         for failure in failures:
             print("  -", failure)
         return 1
-    print(f"PASS: {checks} checks across sources, catalog JSON, 10 PNGs, master and preview.")
+    print(f"PASS: {checks} checks across sources, catalog JSON, 10 PNGs and master.")
     return 0
 
 

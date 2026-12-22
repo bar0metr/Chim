@@ -68,10 +68,8 @@ Two teal values carry the ground, three warm values carry the object. Gold appea
 - `ChimIcon.svg`: editable 1024 px master.
 - `ChimIcon-Small.svg`: editable optical variant for 16 and 32 px.
 - `ChimIcon-1024.png`: RGBA master export.
-- `preview.png`: review board (hero, Dock shelf, native ladder, pixel enlargements).
 - `concepts/`: the three original sketches.
 - `scripts/build_assets.py`: rasterizes every slot and writes both `Contents.json` files.
-- `scripts/make_preview.py`: composes `preview.png` from the shipped PNGs.
 - `scripts/verify_assets.py`: validates sources, catalog JSON, dimensions, RGBA type, alpha, and body geometry.
 - `macos/Chim/Resources/Assets.xcassets/AppIcon.appiconset/`: ten PNGs (16, 32, 64, 128, 256, 512, 1024 px) plus `Contents.json`.
 - `macos/Chim/Resources/Assets.xcassets/Contents.json`: catalog root.
@@ -80,11 +78,11 @@ The catalog root carries no `AccentColor`; the app keeps the system accent.
 
 ## Rebuild and verify
 
-Toolchain: `rsvg-convert` 2.58.5 (librsvg, Homebrew/MacPorts), Python 3 with Pillow, system fonts SF Pro and New York for the preview board only. No runtime dependency.
+Toolchain: `rsvg-convert` 2.58.5 (librsvg, Homebrew/MacPorts) and Python 3 with Pillow. No runtime dependency.
 
 ```sh
 /opt/local/bin/python3 Design/Icon/scripts/build_assets.py
 /opt/local/bin/python3 Design/Icon/scripts/verify_assets.py
 ```
 
-`verify_assets.py` checks all of the following: the three sketches exist and parse, every SVG uses the 1024 viewBox, both JSON files parse, the ten canonical macOS slots exist with matching pixel sizes and RGBA PNG type, corners are fully transparent, centers are opaque, the 1024 opaque body is exactly (100, 100)–(924, 924), slots that share a pixel size are byte-identical, the master export matches `icon_512x512@2x.png`, and `preview.png` is 1800 × 1180. All artwork is original vector geometry; no stock icons, emoji, fonts or existing app icons appear in the icon itself.
+`verify_assets.py` checks all of the following: the three sketches exist and parse, every SVG uses the 1024 viewBox, both JSON files parse, the ten canonical macOS slots exist with matching pixel sizes and RGBA PNG type, corners are fully transparent, centers are opaque, the 1024 opaque body is exactly (100, 100)–(924, 924), slots that share a pixel size are byte-identical, and the master export matches `icon_512x512@2x.png`. All artwork is original vector geometry; no stock icons, emoji, fonts or existing app icons appear in the icon itself.

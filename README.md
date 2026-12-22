@@ -2,7 +2,9 @@
 
 Chim is a native macOS reader for Microsoft Compiled HTML Help (`.chm`) files. It reads local books offline, decodes legacy Windows help pages and navigation in place, and keeps the original archive read-only.
 
-![Chim application icon](Design/Icon/preview.png)
+<p align="center">
+  <img src="Design/Icon/ChimIcon-1024.png" alt="Chim application icon" width="320" height="320">
+</p>
 
 ## Requirements
 

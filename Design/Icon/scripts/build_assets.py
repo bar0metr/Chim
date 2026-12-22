@@ -5,7 +5,6 @@ Outputs:
   Design/Icon/ChimIcon-1024.png                              1024 px master
   macos/Chim/Resources/Assets.xcassets/Contents.json          catalog root
   macos/Chim/Resources/Assets.xcassets/AppIcon.appiconset/    ten macOS slots
-  Design/Icon/preview.png                                    review board
 
 The 16 and 32 px slots use the optically adjusted ChimIcon-Small.svg; all
 larger slots use the ChimIcon.svg master. PNGs are rasterized as RGBA with a
@@ -19,7 +18,6 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 from PIL import Image
@@ -122,13 +120,6 @@ def main() -> int:
     if not root_contents.exists():
         root_contents.write_text(json.dumps(ROOT_CONTENTS, indent=2) + "\n", encoding="utf-8")
         print(f"wrote    {root_contents.relative_to(REPO)}")
-
-    # review board
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from make_preview import build_preview
-
-    build_preview()
 
     print(f"master   {MASTER_PNG.relative_to(REPO)}")
     print(f"catalog  {APPICON.relative_to(REPO)} ({len(SLOTS)} PNGs + Contents.json)")
