@@ -1,0 +1,97 @@
+CHMLib
+======
+
+Source: https://github.com/jedwing/CHMLib
+Revision: 2bef8d063ec7d88a8de6fd9f0513ea42ac0fa21f (2009-07-02, "Updated documentation files to 0.40.")
+Upstream version: CHMLib 0.40a (CHMLib 0.40 README)
+
+Upstream-verbatim files from the revision above: chm_lib.h, lzx.h and COPYING.
+chm_lib.c and lzx.c come from that revision and carry the local modifications
+listed below. `module.modulemap` is a Chim addition; upstream does not ship it.
+Unmodified upstream clones stay outside this repository's tracked tree.
+
+Licenses
+--------
+
+- chm_lib.c and chm_lib.h: GNU Lesser General Public License, version 2.1 or
+  any later version. The full LGPL 2.1 text is in COPYING.
+- lzx.c and lzx.h: GNU General Public License, version 2, as stated in the file
+  headers. Those headers also record Stuart Caie's exemption for distributing
+  the LZX code as part of CHMLib. Upstream does not include the GPL 2 text in
+  its COPYING file; Chim bundles it in
+  macos/Chim/Resources/Licenses/THIRD_PARTY_NOTICES.txt. The lzx.h license
+  header remains unchanged.
+
+Redistribution obligations for anyone shipping a binary that links this code:
+
+- Keep COPYING and this NOTICE, keep the copyright and license headers in the C
+  files, and identify the local modifications below.
+- Provide the complete corresponding source for the CHMLib files as shipped,
+  including these modifications and the scripts needed to build them. The
+  vendored files in macos/ThirdParty/CHMLib are that source.
+- LGPL 2.1 also requires that the recipient can modify the library and relink
+  the application against the modified library. Do not strip or obfuscate the
+  static symbols that make relinking possible, and give recipients the object
+  files or another documented way to relink.
+- The LZX exemption covers distribution together with CHMLib. Do not reuse
+  lzx.c outside that context without resolving its GPL 2 terms.
+
+Integration
+-----------
+
+The Chim target compiles chm_lib.c and lzx.c and imports the Swift module
+`CHMLib` through module.modulemap. The Xcode target adds
+`$(SRCROOT)/ThirdParty/CHMLib` to HEADER_SEARCH_PATHS and SWIFT_INCLUDE_PATHS.
+CHMLib runs without CHM_MT; the Swift CHMArchive actor serializes every call per
+handle. No public C signatures changed.
+
+Local modifications
+-------------------
+
+chm_lib.h and lzx.h are byte-identical to upstream.
+
+chm_lib.c:
+- Disabled the GCC `memcmp`/`memcpy`/`strlen` builtin macros on Apple platforms
+  to avoid clashing with the SDK's secure-header macros.
+- Added `_chm_pread_all` (Apple): positional `pread` loop instead of
+  lseek/read, so reads do not touch the shared file offset.
+- `chm_open`: zero the handle with calloc; check file size with fstat; reject
+  ITSF directory/data offsets outside the file, ITSP block_len outside
+  20 bytes..16 MiB, dir_len shorter than the ITSP header, reset-table block_len
+  outside 1 byte..16 MiB, zero/huge block_count, non-power-of-two or
+  out-of-range LZX windows, zero reset values and reset block_len larger than
+  the window; zero-initialise control data before parsing; reject computed
+  reset block count zero/overflow. A malformed LZX header now disables
+  compression instead of dividing by zero or using uninitialised fields.
+- Added a sticky `compression_failed` flag: after a failed compressed decode,
+  further compressed reads return no data instead of reusing a tainted LZX window.
+- `chm_set_param`: null and non-positive parameter guards, calloc for cache
+  arrays, release the cache mutex on allocation failure.
+- Directory parsing: bounded compressed-dword parsing (at most 9 bytes), path
+  copies constrained to the page end and to 512 bytes with embedded NULs
+  rejected, `free_space` validated against block_len in PMGL/PMGI headers,
+  parse failures propagated from `chm_resolve_object`, page traversal budgets
+  added to `chm_resolve_object`, `chm_enumerate` and `chm_enumerate_dir` to stop
+  cyclic block chains.
+- LZX block handling: reject missing/invalid reset state, block indices past
+  block_count and non-positive compressed lengths; size compressed-block
+  allocations with size_t and zero a 32-byte guard tail; check LZXinit failure;
+  publish cache slots only after a successful decode; treat a non-positive
+  decompressed length as failure before copying; guard null pointers and
+  non-positive lengths in `chm_retrieve_object` and overflow-safe length
+  clipping.
+- Sized the PMGL/PMGI marker arrays to 5 bytes so clang's unterminated-string
+  warning is silent (memcmp still compares 4 bytes).
+
+lzx.c:
+- Disabled the GCC `memcpy` builtin macro on Apple platforms.
+- `LZXinit`: check malloc result for the state before dereferencing it.
+- `LZXreset`: null-state guard.
+- Input bounds: `ENSURE_BITS` refuses to read past the compressed input end,
+  and `lzx_read_lens` receives the same end pointer through `lzx_bits`.
+- `make_decode_table` takes the real table capacity and rejects out-of-range
+  leaf and internal-node indices.
+- `LZXdecompress`: null and length/window guards; 12-byte check before
+  uncompressed-block offset reads; a match length may not exceed the remaining
+  run; match offsets must be non-zero and at most the window size; the final
+  output copy handles a window wrap without reading before the window buffer.

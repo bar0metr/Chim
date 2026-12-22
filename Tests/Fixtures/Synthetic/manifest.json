@@ -1,0 +1,3227 @@
+{
+  "schema": "chim-synthetic-fixtures/1",
+  "description": "First-party synthetic CHM fixtures for Chim. Generated offline by Tests/FixtureTools/generate_fixtures.py; all archive timestamps and GUIDs are fixed. Do not edit .chm files by hand.",
+  "generator": "Tests/FixtureTools/generate_fixtures.py",
+  "writer": "Tests/FixtureTools/chm_writer.py",
+  "archive_timestamp": 1577058304,
+  "system_format_version": 3,
+  "lzx_block_size": 32768,
+  "directory_block_size": 4096,
+  "tree_schema": "tree[] nodes: {label, target, children[]}. label is expected Unicode after decoding and legacy-entity repair; target is null for groups or the canonical archive path (/name.html) for linked nodes. broken-links.chm is the exception: target is the authored Local string and resolved is the canonical member path or null.",
+  "keywords_schema": "keywords[] entries: {label, targets[]} where targets are canonical archive paths for resolvable targets and the authored Local otherwise. A keyword with several targets is represented by several entries sharing one label.",
+  "members_schema": "members[] lists every non-meta file entry (special files such as /#SYSTEM included, kind=special); meta_entries[] lists ::DataSpace storage entries; directory entries are names ending in '/'.",
+  "fixtures": [
+    {
+      "id": "mixed-utf8-pages-cp1251-nav",
+      "file": "mixed-utf8-pages-cp1251-nav.chm",
+      "size": 37304,
+      "sha256": "747e613142121399c204427dbad65fda521e3ad3ca63df349cf568b0b5e55ea2",
+      "purpose": "ENC-02: UTF-8 article HTML and raw CP1251 HHC/HHK navigation; forcing UTF-8 for Document and Windows-1251 for Contents & Index must give the expected tree/index.",
+      "acceptance": [
+        "ENC-02"
+      ],
+      "valid": true,
+      "locale": 1049,
+      "locale_hex": "0x0419",
+      "title": "Chim mixed encodings fixture",
+      "default_topic": "intro.html",
+      "page_encoding": "utf-8",
+      "navigation": {
+        "toc_file": "toc.hhc",
+        "index_file": "index.hhk",
+        "encoding": "windows-1251",
+        "charset_declared": false,
+        "binary": false,
+        "style": "text sitemap HTML"
+      },
+      "tree": [
+        {
+          "label": "Обзор книги",
+          "target": null,
+          "children": [
+            {
+              "label": "Введение",
+              "target": "/intro.html",
+              "children": []
+            },
+            {
+              "label": "Обзор возможностей",
+              "target": "/features.html",
+              "children": []
+            }
+          ]
+        },
+        {
+          "label": "Дополнительно",
+          "target": null,
+          "children": [
+            {
+              "label": "Поиск по книге",
+              "target": "/search.html",
+              "children": []
+            },
+            {
+              "label": "Справка",
+              "target": "/help.html",
+              "children": []
+            }
+          ]
+        }
+      ],
+      "keywords": [
+        {
+          "label": "кодировка",
+          "targets": [
+            "/intro.html",
+            "/features.html"
+          ]
+        },
+        {
+          "label": "поиск",
+          "targets": [
+            "/search.html"
+          ]
+        },
+        {
+          "label": "справка",
+          "targets": [
+            "/help.html"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "path": "/intro.html",
+          "title": "Введение",
+          "encoding": "utf-8",
+          "sha256": "11bd58347bc0ead2c8e98fb2917658099832540e9d7893f05aefd70fa53b214a"
+        },
+        {
+          "path": "/features.html",
+          "title": "Обзор возможностей",
+          "encoding": "utf-8",
+          "sha256": "e296dfaada790f761f34ca133bcedae77d4760902000c0afa81092ba532d2f9d"
+        },
+        {
+          "path": "/search.html",
+          "title": "Поиск по книге",
+          "encoding": "utf-8",
+          "sha256": "7d4342f6a7a9ec5b1029b91b3aa4827459f8268808fb85c62e979e4210cdd2c3"
+        },
+        {
+          "path": "/help.html",
+          "title": "Справка",
+          "encoding": "utf-8",
+          "sha256": "64c08961adca7d1e1db09f081712d9dc902966d5aa5fab87e4d2caa0fcf15329"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "1a19f2d0c12f33f29231d76425519622db040a4c033bec2719c24b5dc7f886d4"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4294,
+          "sha256": "173631c3b03de45ce01da82f322d1f1f0f81b0db745be8e4d51fba7c38d08cdb"
+        },
+        {
+          "path": "/assets/pixel.png",
+          "kind": "normal",
+          "size": 67,
+          "sha256": "92672be5e34e356dad36a0db4e64b283eb897d5addbf4170f662e4f186f630a3"
+        },
+        {
+          "path": "/assets/style.css",
+          "kind": "normal",
+          "size": 76,
+          "sha256": "4a01d0ed85353a4f1eb37d38109d97e774cc679a7c7233b58d174e140584bfc1"
+        },
+        {
+          "path": "/features.html",
+          "kind": "normal",
+          "size": 460,
+          "sha256": "e296dfaada790f761f34ca133bcedae77d4760902000c0afa81092ba532d2f9d"
+        },
+        {
+          "path": "/help.html",
+          "kind": "normal",
+          "size": 323,
+          "sha256": "64c08961adca7d1e1db09f081712d9dc902966d5aa5fab87e4d2caa0fcf15329"
+        },
+        {
+          "path": "/index.hhk",
+          "kind": "normal",
+          "size": 524,
+          "sha256": "bf7be273d50c3192e1783fcc66a4179da8246ca6e038f1daf3020901bca008fe"
+        },
+        {
+          "path": "/intro.html",
+          "kind": "normal",
+          "size": 450,
+          "sha256": "11bd58347bc0ead2c8e98fb2917658099832540e9d7893f05aefd70fa53b214a"
+        },
+        {
+          "path": "/search.html",
+          "kind": "normal",
+          "size": 293,
+          "sha256": "7d4342f6a7a9ec5b1029b91b3aa4827459f8268808fb85c62e979e4210cdd2c3"
+        },
+        {
+          "path": "/toc.hhc",
+          "kind": "normal",
+          "size": 815,
+          "sha256": "e11b1b93b61ac452be852bcdde9f06d0de5352b05ac888220934f65339671ac8"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "HHC/HHK contain raw CP1251 bytes with no charset declaration; labels are not entity-encoded.",
+        "All four article pages and asset names are ASCII paths; pages declare UTF-8 via meta charset.",
+        "HHK keyword 'кодировка' has two Local params (intro.html, features.html) in one OBJECT."
+      ],
+      "suggested_manual": {
+        "document": "utf-8",
+        "navigation": "windows-1251"
+      },
+      "auto_expected": {
+        "document": "utf-8",
+        "navigation": "windows-1251",
+        "note": "Pages carry a supported in-band declaration; navigation has none, so strict UTF-8 sniffing (reverse fixture) or UTF-8 rejection plus the 0x0419 locale (first fixture) resolves it."
+      }
+    },
+    {
+      "id": "mixed-cp1251-pages-utf8-nav",
+      "file": "mixed-cp1251-pages-utf8-nav.chm",
+      "size": 37304,
+      "sha256": "a591a226f1eb19d317a2a805bbe97e4cdfa52cd896c5e83999e7f876847ca969",
+      "purpose": "ENC-02 reverse: CP1251 article HTML and raw UTF-8 HHC/HHK navigation; forcing Windows-1251 for Document and UTF-8 for Contents & Index must give the expected tree/index.",
+      "acceptance": [
+        "ENC-02"
+      ],
+      "valid": true,
+      "locale": 1049,
+      "locale_hex": "0x0419",
+      "title": "Chim mixed encodings fixture",
+      "default_topic": "intro.html",
+      "page_encoding": "windows-1251",
+      "navigation": {
+        "toc_file": "toc.hhc",
+        "index_file": "index.hhk",
+        "encoding": "utf-8",
+        "charset_declared": false,
+        "binary": false,
+        "style": "text sitemap HTML"
+      },
+      "tree": [
+        {
+          "label": "Обзор книги",
+          "target": null,
+          "children": [
+            {
+              "label": "Введение",
+              "target": "/intro.html",
+              "children": []
+            },
+            {
+              "label": "Обзор возможностей",
+              "target": "/features.html",
+              "children": []
+            }
+          ]
+        },
+        {
+          "label": "Дополнительно",
+          "target": null,
+          "children": [
+            {
+              "label": "Поиск по книге",
+              "target": "/search.html",
+              "children": []
+            },
+            {
+              "label": "Справка",
+              "target": "/help.html",
+              "children": []
+            }
+          ]
+        }
+      ],
+      "keywords": [
+        {
+          "label": "кодировка",
+          "targets": [
+            "/intro.html",
+            "/features.html"
+          ]
+        },
+        {
+          "label": "поиск",
+          "targets": [
+            "/search.html"
+          ]
+        },
+        {
+          "label": "справка",
+          "targets": [
+            "/help.html"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "path": "/intro.html",
+          "title": "Введение",
+          "encoding": "windows-1251",
+          "sha256": "6c8f3fb35476ce95b8297dfab4328741d44388d48acdd82fe2884bc3300fee02"
+        },
+        {
+          "path": "/features.html",
+          "title": "Обзор возможностей",
+          "encoding": "windows-1251",
+          "sha256": "79c0b6f1bf1d20736885cc3fe48524251032a9696b67558fca8552c6047e39a6"
+        },
+        {
+          "path": "/search.html",
+          "title": "Поиск по книге",
+          "encoding": "windows-1251",
+          "sha256": "9eeb6ee7f5ef680fc7374a88095899606c5f7e458178169e69be881f30115079"
+        },
+        {
+          "path": "/help.html",
+          "title": "Справка",
+          "encoding": "windows-1251",
+          "sha256": "205c70ee67e3fcfe29cb2ebbeec6bc1e35e6792341e335b1902e77adef0d49ba"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "1a19f2d0c12f33f29231d76425519622db040a4c033bec2719c24b5dc7f886d4"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4294,
+          "sha256": "36bc00e64f177fb6a6ab2ef15065520bdbd55bb7531604ac2107ec08507ae00c"
+        },
+        {
+          "path": "/assets/pixel.png",
+          "kind": "normal",
+          "size": 67,
+          "sha256": "92672be5e34e356dad36a0db4e64b283eb897d5addbf4170f662e4f186f630a3"
+        },
+        {
+          "path": "/assets/style.css",
+          "kind": "normal",
+          "size": 76,
+          "sha256": "4a01d0ed85353a4f1eb37d38109d97e774cc679a7c7233b58d174e140584bfc1"
+        },
+        {
+          "path": "/features.html",
+          "kind": "normal",
+          "size": 337,
+          "sha256": "79c0b6f1bf1d20736885cc3fe48524251032a9696b67558fca8552c6047e39a6"
+        },
+        {
+          "path": "/help.html",
+          "kind": "normal",
+          "size": 242,
+          "sha256": "205c70ee67e3fcfe29cb2ebbeec6bc1e35e6792341e335b1902e77adef0d49ba"
+        },
+        {
+          "path": "/index.hhk",
+          "kind": "normal",
+          "size": 545,
+          "sha256": "5a0d82f408d47022f48f9eb7db27087d00c999f8db2bf45452e949abe15516c7"
+        },
+        {
+          "path": "/intro.html",
+          "kind": "normal",
+          "size": 328,
+          "sha256": "6c8f3fb35476ce95b8297dfab4328741d44388d48acdd82fe2884bc3300fee02"
+        },
+        {
+          "path": "/search.html",
+          "kind": "normal",
+          "size": 224,
+          "sha256": "9eeb6ee7f5ef680fc7374a88095899606c5f7e458178169e69be881f30115079"
+        },
+        {
+          "path": "/toc.hhc",
+          "kind": "normal",
+          "size": 882,
+          "sha256": "99625625dbc99eb1531ba0b40dc8d8e0ba83412a634be16082a3d9eec8579c15"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "HHC/HHK contain raw UTF-8 bytes with no charset declaration; labels are not entity-encoded.",
+        "All four article pages declare windows-1251 (two use meta charset, two use http-equiv).",
+        "HHK keyword 'кодировка' has two Local params (intro.html, features.html) in one OBJECT."
+      ],
+      "suggested_manual": {
+        "document": "windows-1251",
+        "navigation": "utf-8"
+      },
+      "auto_expected": {
+        "document": "windows-1251",
+        "navigation": "utf-8",
+        "note": "Pages carry a supported in-band declaration; navigation has none, so strict UTF-8 sniffing (reverse fixture) or UTF-8 rejection plus the 0x0419 locale (first fixture) resolves it."
+      }
+    },
+    {
+      "id": "misdeclared-cp1251",
+      "file": "misdeclared-cp1251.chm",
+      "size": 37304,
+      "sha256": "3a72cd395fe15afbcc9ad158f5a027e59afd5e5b4c78392bf3738ad213805793",
+      "purpose": "ENC-03: CP1251 pages wrongly declare windows-1252. Forcing Windows-1251 for Document must refresh pages and inherited navigation labels; reopening retains the override; Reset returns to automatic detection from original bytes.",
+      "acceptance": [
+        "ENC-03"
+      ],
+      "valid": true,
+      "locale": 1049,
+      "locale_hex": "0x0419",
+      "title": "Chim misdeclared CP1251 fixture",
+      "default_topic": "intro.html",
+      "page_encoding": "windows-1251",
+      "navigation": {
+        "toc_file": "toc.hhc",
+        "index_file": "index.hhk",
+        "encoding": "windows-1251",
+        "charset_declared": false,
+        "binary": false,
+        "style": "text sitemap HTML"
+      },
+      "tree": [
+        {
+          "label": "Содержание",
+          "target": null,
+          "children": [
+            {
+              "label": "Введение",
+              "target": "/intro.html",
+              "children": []
+            },
+            {
+              "label": "Подробности",
+              "target": "/details.html",
+              "children": []
+            }
+          ]
+        },
+        {
+          "label": "Проверка",
+          "target": null,
+          "children": [
+            {
+              "label": "Итоги",
+              "target": "/results.html",
+              "children": []
+            }
+          ]
+        }
+      ],
+      "keywords": [
+        {
+          "label": "кодировка",
+          "targets": [
+            "/intro.html",
+            "/details.html"
+          ]
+        },
+        {
+          "label": "итоги",
+          "targets": [
+            "/results.html"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "path": "/intro.html",
+          "title": "Введение",
+          "encoding": "windows-1251",
+          "sha256": "3058436f27e7b026cc0e0456389638531c9a81209de4a5c77f08b034f1dd74a4"
+        },
+        {
+          "path": "/details.html",
+          "title": "Подробности",
+          "encoding": "windows-1251",
+          "sha256": "bbb0ccae546e2cd729779f7904d7cc7d0ffb1b4e99f4003d01250b28976d43ed"
+        },
+        {
+          "path": "/results.html",
+          "title": "Итоги",
+          "encoding": "windows-1251",
+          "sha256": "9fd62c28877e5109195dcee10996ffb43576b48b53aefd606ae15800366ea804"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "f6413b609fb055c13ea9fb5bfe69a82a3f5080d3b87a7a4ccbc9eb45e090e49a"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4288,
+          "sha256": "e4956b390e0927ed4f13d3336538127118b836349e2c468e6e945b51626c1108"
+        },
+        {
+          "path": "/details.html",
+          "kind": "normal",
+          "size": 380,
+          "sha256": "bbb0ccae546e2cd729779f7904d7cc7d0ffb1b4e99f4003d01250b28976d43ed"
+        },
+        {
+          "path": "/index.hhk",
+          "kind": "normal",
+          "size": 405,
+          "sha256": "be064b8ac81bac254b6e000ca34583567cf4285bce0af92b2320cdcc9894ed80"
+        },
+        {
+          "path": "/intro.html",
+          "kind": "normal",
+          "size": 334,
+          "sha256": "3058436f27e7b026cc0e0456389638531c9a81209de4a5c77f08b034f1dd74a4"
+        },
+        {
+          "path": "/results.html",
+          "kind": "normal",
+          "size": 272,
+          "sha256": "9fd62c28877e5109195dcee10996ffb43576b48b53aefd606ae15800366ea804"
+        },
+        {
+          "path": "/toc.hhc",
+          "kind": "normal",
+          "size": 674,
+          "sha256": "5c688d97d604797d39c6d28cbfa7c39b14efe79575de697e69c616e67b9b6e71"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "Every article is CP1251 bytes with <meta http-equiv=... charset=windows-1252>.",
+        "HHC/HHK are raw CP1251 without a charset declaration, so the Automatic navigation control inherits a manual Document choice.",
+        "Page titles and labels match, which is corroborating evidence for a corruption override."
+      ],
+      "suggested_manual": {
+        "document": "windows-1251",
+        "navigation": "windows-1251"
+      },
+      "auto_expected": {
+        "document": "windows-1252",
+        "navigation": "windows-1251",
+        "note": "Both controls Automatic: pages carry a supported in-band windows-1252 declaration over CP1251 bytes, so the declaration decodes them as mojibake unless the detector's corruption heuristic overrides it. Navigation has no declaration and resolves to Windows-1251 from byte evidence and locale 0x0419, so the effective state can be Mixed. Reset must return to this fresh-open automatic state and clear both overrides.",
+        "effective_can_be_mixed": true
+      },
+      "page_declared_encoding": "windows-1252",
+      "page_actual_encoding": "windows-1251",
+      "hints": [
+        "locale 0x0419",
+        "raw CP1251 HHC/HHK without charset declaration"
+      ]
+    },
+    {
+      "id": "legacy-entities",
+      "file": "legacy-entities.chm",
+      "size": 37304,
+      "sha256": "a40eea31a894ccb05a89a5dd256400ebcb2b874f631b2138a926922ea808e5d7",
+      "purpose": "ENC-01: raw ASCII HHC/HHK labels encode Cyrillic as Windows-1252 inverse named entities, including decimal/hex byte references, numeric Unicode references, genuine accented text, duplicate labels/targets and multi-target keywords.",
+      "acceptance": [
+        "ENC-01",
+        "ENC-02"
+      ],
+      "valid": true,
+      "locale": 1049,
+      "locale_hex": "0x0419",
+      "title": "Chim legacy entities fixture",
+      "default_topic": "intro.html",
+      "page_encoding": "windows-1251",
+      "navigation": {
+        "toc_file": "toc.hhc",
+        "index_file": "index.hhk",
+        "encoding": "windows-1251",
+        "charset_declared": false,
+        "binary": false,
+        "style": "text sitemap HTML with legacy ASCII entities",
+        "raw_ascii": true
+      },
+      "tree": [
+        {
+          "label": "Обзор",
+          "target": null,
+          "children": [
+            {
+              "label": "Введение",
+              "target": "/intro.html",
+              "children": []
+            },
+            {
+              "label": "Отличия Pro-версии",
+              "target": "/pro.html",
+              "children": []
+            },
+            {
+              "label": "Возможности",
+              "target": "/features.html",
+              "children": []
+            }
+          ]
+        },
+        {
+          "label": "«Testing»",
+          "target": null,
+          "children": [
+            {
+              "label": "Обзор — decimal",
+              "target": "/decimal.html",
+              "children": []
+            },
+            {
+              "label": "Обзор – hex",
+              "target": "/hex.html",
+              "children": []
+            },
+            {
+              "label": "Обзор Unicode",
+              "target": "/unicode.html",
+              "children": []
+            },
+            {
+              "label": "Café",
+              "target": "/cafe.html",
+              "children": []
+            },
+            {
+              "label": "Français",
+              "target": "/francais.html",
+              "children": []
+            },
+            {
+              "label": "A & B",
+              "target": "/amp.html",
+              "children": []
+            },
+            {
+              "label": "Plain <ASCII>",
+              "target": "/plain.html",
+              "children": []
+            }
+          ]
+        },
+        {
+          "label": "Repeat",
+          "target": null,
+          "children": [
+            {
+              "label": "Обзор",
+              "target": "/overview.html",
+              "children": []
+            },
+            {
+              "label": "Обзор",
+              "target": "/overview.html",
+              "children": []
+            }
+          ]
+        }
+      ],
+      "keywords": [
+        {
+          "label": "Обзор",
+          "targets": [
+            "/overview.html",
+            "/intro.html"
+          ]
+        },
+        {
+          "label": "кодировка",
+          "targets": [
+            "/intro.html",
+            "/features.html"
+          ]
+        },
+        {
+          "label": "Café",
+          "targets": [
+            "/cafe.html"
+          ]
+        },
+        {
+          "label": "A & B",
+          "targets": [
+            "/amp.html"
+          ]
+        },
+        {
+          "label": "Повтор",
+          "targets": [
+            "/overview.html",
+            "/pro.html"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "path": "/intro.html",
+          "title": "Введение",
+          "encoding": "windows-1251",
+          "sha256": "2276f095fd4142b34b84589028ea3bfb0a2dd6409a748d5d8c541557bcbd2467",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/pro.html",
+          "title": "Отличия Pro-версии",
+          "encoding": "windows-1251",
+          "sha256": "4bb523a503e3963a71b1fccc244dddef3a7c08183b9cf57b900d3ca510488a6d",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/features.html",
+          "title": "Возможности",
+          "encoding": "windows-1251",
+          "sha256": "568bfa502f07d13c8004c8b166b00a9917bafed2c755b8940b6ef1e1a67de919",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/overview.html",
+          "title": "Обзор",
+          "encoding": "windows-1251",
+          "sha256": "1739aa9910abed9fa53166b2f1f336a475eb0b3dedb5544c9b1af1611c641edc",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/decimal.html",
+          "title": "Обзор — decimal",
+          "encoding": "windows-1251",
+          "sha256": "7eb7467201df976bf66d5b80f474e71a249f1050165455664aff93724d4ec975",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/hex.html",
+          "title": "Обзор – hex",
+          "encoding": "windows-1251",
+          "sha256": "c7ca53a10ece1f3d264de0b43ddc1df7ae8f5d0cad01e95e925af4730d3ed15e",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/unicode.html",
+          "title": "Обзор Unicode",
+          "encoding": "windows-1251",
+          "sha256": "def2619aaf4c0b4a1d3137ca18e295264c96d332e33da90c8b49cca2604c2c4e",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/cafe.html",
+          "title": "Café",
+          "encoding": "windows-1251",
+          "sha256": "4aa6dd40886cafe193ef5a2da41dad07e0d0099370382f8aaf36eb4fa4adf265",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/francais.html",
+          "title": "Français",
+          "encoding": "windows-1251",
+          "sha256": "fa24c81463f81cbe45e344d74336512992d0675a510cecf308befeab824d586d",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/amp.html",
+          "title": "A & B",
+          "encoding": "windows-1251",
+          "sha256": "f4d4aade2ed66f86e4924663376f3d01fb90518f3e9ac56350ca42fa7f902597",
+          "title_source": "html-entity"
+        },
+        {
+          "path": "/plain.html",
+          "title": "Plain <ASCII>",
+          "encoding": "windows-1251",
+          "sha256": "6d6ba2dc42538492178f5fdd3c378d29950bc8399aa0b52430dafe40abc28c29",
+          "title_source": "html-entity"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "3383a56bb87eac77813f674f5f5b00eaa39068d63ffa8ee3db980a465278d55f"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4282,
+          "sha256": "bcd42281fca28241a743a29f68e964301e0509f5faf77b9b2d7fa8e11dbf9169"
+        },
+        {
+          "path": "/amp.html",
+          "kind": "normal",
+          "size": 189,
+          "sha256": "f4d4aade2ed66f86e4924663376f3d01fb90518f3e9ac56350ca42fa7f902597"
+        },
+        {
+          "path": "/cafe.html",
+          "kind": "normal",
+          "size": 202,
+          "sha256": "4aa6dd40886cafe193ef5a2da41dad07e0d0099370382f8aaf36eb4fa4adf265"
+        },
+        {
+          "path": "/decimal.html",
+          "kind": "normal",
+          "size": 224,
+          "sha256": "7eb7467201df976bf66d5b80f474e71a249f1050165455664aff93724d4ec975"
+        },
+        {
+          "path": "/features.html",
+          "kind": "normal",
+          "size": 182,
+          "sha256": "568bfa502f07d13c8004c8b166b00a9917bafed2c755b8940b6ef1e1a67de919"
+        },
+        {
+          "path": "/francais.html",
+          "kind": "normal",
+          "size": 212,
+          "sha256": "fa24c81463f81cbe45e344d74336512992d0675a510cecf308befeab824d586d"
+        },
+        {
+          "path": "/hex.html",
+          "kind": "normal",
+          "size": 223,
+          "sha256": "c7ca53a10ece1f3d264de0b43ddc1df7ae8f5d0cad01e95e925af4730d3ed15e"
+        },
+        {
+          "path": "/index.hhk",
+          "kind": "normal",
+          "size": 967,
+          "sha256": "2c420025c8451816be683429df5259c544cea3c043c875cbb16bcc535c9dd1cf"
+        },
+        {
+          "path": "/intro.html",
+          "kind": "normal",
+          "size": 195,
+          "sha256": "2276f095fd4142b34b84589028ea3bfb0a2dd6409a748d5d8c541557bcbd2467"
+        },
+        {
+          "path": "/overview.html",
+          "kind": "normal",
+          "size": 157,
+          "sha256": "1739aa9910abed9fa53166b2f1f336a475eb0b3dedb5544c9b1af1611c641edc"
+        },
+        {
+          "path": "/plain.html",
+          "kind": "normal",
+          "size": 196,
+          "sha256": "6d6ba2dc42538492178f5fdd3c378d29950bc8399aa0b52430dafe40abc28c29"
+        },
+        {
+          "path": "/pro.html",
+          "kind": "normal",
+          "size": 213,
+          "sha256": "4bb523a503e3963a71b1fccc244dddef3a7c08183b9cf57b900d3ca510488a6d"
+        },
+        {
+          "path": "/toc.hhc",
+          "kind": "normal",
+          "size": 2294,
+          "sha256": "ac815da5f4d3103d3686213f3a438d00dc62b6ed1e53f4e72457df711b2ab806"
+        },
+        {
+          "path": "/unicode.html",
+          "kind": "normal",
+          "size": 213,
+          "sha256": "def2619aaf4c0b4a1d3137ca18e295264c96d332e33da90c8b49cca2604c2c4e"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "HHC/HHK files are pure ASCII with no charset declaration; labels are HTML entity runs.",
+        "Expected labels are the recovered CP1251 text, except genuine accents/Unicode numeric refs which stay ordinary Unicode.",
+        "The Repeat group repeats the leaf 'Обзор' -> overview.html twice; the 'Обзор' group and that leaf share a label.",
+        "HHK 'кодировка' and 'Повтор' each carry two distinct Locals in one OBJECT; TOC Repeat duplicates a label and target."
+      ],
+      "legacy_entities": {
+        "required_sequence": "&Icirc;&aacute;&ccedil;&icirc;&eth;",
+        "required_sequence_decoded": "Обзор",
+        "mixed_sequence": "&Icirc;&ograve;&euml;&egrave;&divide;&egrave;&yuml; Pro-&acirc;&aring;&eth;&ntilde;&egrave;&egrave;",
+        "mixed_sequence_decoded": "Отличия Pro-версии",
+        "ordinary_expansion_of_required": "Îáçîð",
+        "ordinary_expansion_of_mixed": "Îòëè÷èÿ Pro-âåðñèè",
+        "byte_reinterpretation_encoding": "windows-1251"
+      },
+      "suggested_manual": {
+        "document": "windows-1251",
+        "navigation": "windows-1251"
+      },
+      "auto_expected": {
+        "document": "windows-1251",
+        "navigation": "windows-1251",
+        "note": "Pages declare windows-1251; HHC/HHK are raw ASCII entity text resolved with locale 0x0419 and matching topic titles (e.g. Обзор)."
+      }
+    },
+    {
+      "id": "binary-contents",
+      "file": "binary-contents.chm",
+      "size": 37304,
+      "sha256": "888a46b1acbe27b99cfe992d3771a68288aeb57d7924085771172e5ee838301d",
+      "purpose": "ENC-05: no HHC/HHK or other text sitemap is present. Contents must come from the binary #TOCIDX/#TOPICS/#STRINGS/#URLTBL/#URLSTR tables with CP1251 labels, including a group without Local, duplicate labels/targets and a book that has both Local and children. No binary keyword index exists, so Index must be hidden.",
+      "acceptance": [
+        "ENC-05"
+      ],
+      "valid": true,
+      "locale": 1049,
+      "locale_hex": "0x0419",
+      "title": "Chim binary contents fixture",
+      "default_topic": "intro.html",
+      "page_encoding": "windows-1251",
+      "navigation": {
+        "toc_file": null,
+        "index_file": null,
+        "encoding": "windows-1251",
+        "charset_declared": false,
+        "binary": true,
+        "binary_toc": true,
+        "binary_index": false,
+        "style": "binary contents (#TOCIDX/#TOPICS/#STRINGS/#URLTBL/#URLSTR); no text HHC/HHK present"
+      },
+      "tree": [
+        {
+          "label": "Содержание",
+          "target": null,
+          "children": [
+            {
+              "label": "Введение",
+              "target": "/intro.html",
+              "children": []
+            },
+            {
+              "label": "Введение",
+              "target": "/intro.html",
+              "children": []
+            },
+            {
+              "label": "Дополнительно",
+              "target": null,
+              "children": [
+                {
+                  "label": "Возможности",
+                  "target": "/features.html",
+                  "children": []
+                },
+                {
+                  "label": "Обзор",
+                  "target": "/overview.html",
+                  "children": []
+                }
+              ]
+            },
+            {
+              "label": "Отличия Pro-версии",
+              "target": "/pro.html",
+              "children": [
+                {
+                  "label": "Основы",
+                  "target": "/basics.html",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Обзор",
+          "target": "/overview.html",
+          "children": []
+        }
+      ],
+      "keywords": [],
+      "articles": [
+        {
+          "path": "/intro.html",
+          "title": "Введение",
+          "encoding": "windows-1251",
+          "sha256": "c33b9e9eab2d35313083e5fa7dcb2fd93bdf909b26d112c26a16b0e8f5405c23"
+        },
+        {
+          "path": "/features.html",
+          "title": "Возможности",
+          "encoding": "windows-1251",
+          "sha256": "caddf3ef43cc012c6862008b766bda8d1b63518256bccb278dc94590663254a5"
+        },
+        {
+          "path": "/overview.html",
+          "title": "Обзор",
+          "encoding": "windows-1251",
+          "sha256": "f5b71d717d74bb87ab2134f4b86d5ecbe52c769caac5ced050e54b9aeb55700f"
+        },
+        {
+          "path": "/pro.html",
+          "title": "Отличия Pro-версии",
+          "encoding": "windows-1251",
+          "sha256": "c1a44bbeb5075f59feb1d95e182a84d63a6a2f0374b19699ff8d41a2ac0c8915"
+        },
+        {
+          "path": "/basics.html",
+          "title": "Основы",
+          "encoding": "windows-1251",
+          "sha256": "d3d158d6569d15cf28e188bf68318028b92747282fcffc7d0ac7705fed9feeac"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "931336b5d3db22239e492a09b9e4e472d395de679f215f052c63fde7805c116c"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#STRINGS",
+          "kind": "special",
+          "size": 79,
+          "sha256": "bec9826c77f6059cf066df71376751f5ee4b573a5e0ed6697a273113fa55d329"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4264,
+          "sha256": "bd9b58f86a042810a0b1dc4458c83f31f81add7cc8e8b2dc36dd9dd7e030d6d6"
+        },
+        {
+          "path": "/#TOCIDX",
+          "kind": "special",
+          "size": 4440,
+          "sha256": "5cfadeba12ed3e6136bd9eaa21ece495c93046405d71ec300b393df79f91da45"
+        },
+        {
+          "path": "/#TOPICS",
+          "kind": "special",
+          "size": 112,
+          "sha256": "0e919f4b08cb1c207e987acadb26d49d3b239356a306ec3798ebb7dcc20edcc8"
+        },
+        {
+          "path": "/#URLSTR",
+          "kind": "special",
+          "size": 101,
+          "sha256": "1bc3b5ac208c374e86621926b6746eb2aeacd49205a0183cc706feaa38fe8b23"
+        },
+        {
+          "path": "/#URLTBL",
+          "kind": "special",
+          "size": 84,
+          "sha256": "7a7b9b318f56d76792cb1ef2cbfe249f0795c0274d7baa68656c37caa73bf3ee"
+        },
+        {
+          "path": "/basics.html",
+          "kind": "normal",
+          "size": 174,
+          "sha256": "d3d158d6569d15cf28e188bf68318028b92747282fcffc7d0ac7705fed9feeac"
+        },
+        {
+          "path": "/features.html",
+          "kind": "normal",
+          "size": 208,
+          "sha256": "caddf3ef43cc012c6862008b766bda8d1b63518256bccb278dc94590663254a5"
+        },
+        {
+          "path": "/intro.html",
+          "kind": "normal",
+          "size": 216,
+          "sha256": "c33b9e9eab2d35313083e5fa7dcb2fd93bdf909b26d112c26a16b0e8f5405c23"
+        },
+        {
+          "path": "/overview.html",
+          "kind": "normal",
+          "size": 165,
+          "sha256": "f5b71d717d74bb87ab2134f4b86d5ecbe52c769caac5ced050e54b9aeb55700f"
+        },
+        {
+          "path": "/pro.html",
+          "kind": "normal",
+          "size": 192,
+          "sha256": "c1a44bbeb5075f59feb1d95e182a84d63a6a2f0374b19699ff8d41a2ac0c8915"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "No .hhc/.hhk members exist; /#SYSTEM has no codes 0 or 1.",
+        "/#SYSTEM carries code 11 (binary TOC) and /#IDXHDR is the same 4096-byte blob as code 13.",
+        "The second 'Введение' leaf duplicates label and target exactly; 'Обзор' also appears at top level.",
+        "A binary keyword-index BTree ($WWKeywordLinks/*) is intentionally absent; text HHK fixtures cover multi-target keywords."
+      ],
+      "binary_toc_layout": {
+        "root_offset": 4096,
+        "entry_info_count": 9,
+        "topic_count": 7,
+        "topic_entry_size": 16,
+        "url_table_entry_size": 12,
+        "note": "Entry info records: WORD unknown, WORD index, DWORD flags, DWORD topicsIndexOrStringsOffset, DWORD parentOffset, DWORD nextSiblingOffset, optional DWORD firstChildOffset + DWORD unknown. flags 0x04=children, 0x08=has Local; 20 bytes without children, 28 with.",
+        "node_offsets": [
+          {
+            "label": "Содержание",
+            "byte_offset": 4096,
+            "entry_index": 0,
+            "parser_node_id": "btoc:4096:-",
+            "document_node_id": "binaryContents:btoc:4096:-"
+          },
+          {
+            "label": "Введение",
+            "byte_offset": 4144,
+            "entry_index": 2,
+            "parser_node_id": "btoc:4144:intro.html",
+            "document_node_id": "binaryContents:btoc:4144:intro.html",
+            "target": "/intro.html",
+            "topic_index": 1
+          },
+          {
+            "label": "Введение",
+            "byte_offset": 4164,
+            "entry_index": 3,
+            "parser_node_id": "btoc:4164:intro.html",
+            "document_node_id": "binaryContents:btoc:4164:intro.html",
+            "target": "/intro.html",
+            "topic_index": 2
+          },
+          {
+            "label": "Дополнительно",
+            "byte_offset": 4184,
+            "entry_index": 4,
+            "parser_node_id": "btoc:4184:-",
+            "document_node_id": "binaryContents:btoc:4184:-"
+          },
+          {
+            "label": "Возможности",
+            "byte_offset": 4240,
+            "entry_index": 6,
+            "parser_node_id": "btoc:4240:features.html",
+            "document_node_id": "binaryContents:btoc:4240:features.html",
+            "target": "/features.html",
+            "topic_index": 4
+          },
+          {
+            "label": "Обзор",
+            "byte_offset": 4260,
+            "entry_index": 7,
+            "parser_node_id": "btoc:4260:overview.html",
+            "document_node_id": "binaryContents:btoc:4260:overview.html",
+            "target": "/overview.html",
+            "topic_index": 5
+          },
+          {
+            "label": "Отличия Pro-версии",
+            "byte_offset": 4212,
+            "entry_index": 5,
+            "parser_node_id": "btoc:4212:pro.html",
+            "document_node_id": "binaryContents:btoc:4212:pro.html",
+            "target": "/pro.html",
+            "topic_index": 3
+          },
+          {
+            "label": "Основы",
+            "byte_offset": 4280,
+            "entry_index": 8,
+            "parser_node_id": "btoc:4280:basics.html",
+            "document_node_id": "binaryContents:btoc:4280:basics.html",
+            "target": "/basics.html",
+            "topic_index": 6
+          },
+          {
+            "label": "Обзор",
+            "byte_offset": 4124,
+            "entry_index": 1,
+            "parser_node_id": "btoc:4124:overview.html",
+            "document_node_id": "binaryContents:btoc:4124:overview.html",
+            "target": "/overview.html",
+            "topic_index": 0
+          }
+        ],
+        "source_position_note": "byte_offset is the absolute offset of the entry-info record inside /#TOCIDX. BinaryNavigationParser reports SourcePosition.binary(byteOffset: byte_offset); BinaryNavigationParser node ids are btoc:<byte_offset>:<local>; ReaderNavigation prefixes the origin, giving binaryContents:btoc:<byte_offset>:<local>. The first 'Введение' leaf is at 4144 and its exact duplicate is at 4164; both resolve to /intro.html. Offsets below depend only on #TOCIDX, not on #SYSTEM size."
+      },
+      "suggested_manual": {
+        "document": "windows-1251",
+        "navigation": "windows-1251"
+      },
+      "auto_expected": {
+        "document": "windows-1251",
+        "navigation": "windows-1251",
+        "note": "Pages declare windows-1251; binary labels are raw CP1251 and the locale is 0x0419."
+      }
+    },
+    {
+      "id": "no-sitemap",
+      "file": "no-sitemap.chm",
+      "size": 37304,
+      "sha256": "3082f91818e1e7e867e5f08495099d2b5d9a725a56fcce68a208b17d7fe7dc88",
+      "purpose": "ENC-05: no HHC, HHK, binary TOC tables or keyword index. The reader must list the four readable articles (HTML titles, or path for the page without <title>) and show a small fallback notice; Index is hidden.",
+      "acceptance": [
+        "ENC-05"
+      ],
+      "valid": true,
+      "locale": 1049,
+      "locale_hex": "0x0419",
+      "title": "Chim no sitemap fixture",
+      "default_topic": "index.html",
+      "page_encoding": "utf-8",
+      "navigation": {
+        "toc_file": null,
+        "index_file": null,
+        "encoding": null,
+        "binary": false,
+        "style": "none (fallback article listing)"
+      },
+      "tree": null,
+      "keywords": [],
+      "articles": [
+        {
+          "path": "/index.html",
+          "title": "Главная страница",
+          "encoding": "utf-8",
+          "sha256": "8aacef54c0876c0f9f913cc26621f61e8c949c05758536dbdf8d46300b49c1c3"
+        },
+        {
+          "path": "/guide.html",
+          "title": "Руководство",
+          "encoding": "utf-8",
+          "sha256": "2f3b0763a3bb5e77b954d9a7f7767110a768d311761674e793d565239bbd990a"
+        },
+        {
+          "path": "/notes.html",
+          "title": "Заметки",
+          "encoding": "utf-8",
+          "sha256": "5a09ecf28ac33456d68717a0723efcf3e9e0f067b7678cec3faa3c18b699e0da"
+        },
+        {
+          "path": "/no-title.html",
+          "title": null,
+          "encoding": "utf-8",
+          "sha256": "a45fa36d7c92195dba979a3a3f406894f35ea8845dd7672ad0f011b0d513c8b8",
+          "title_source": "path"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 146,
+          "sha256": "c89d107f35432e875c424fb1f3777db181f283440d36a206c379ce79a25f2850"
+        },
+        {
+          "path": "/assets/site.css",
+          "kind": "normal",
+          "size": 23,
+          "sha256": "d6798db2f20ab1e797e1a01b2ac87e80fb695018b8c36950cf50dabd417b5f76"
+        },
+        {
+          "path": "/guide.html",
+          "kind": "normal",
+          "size": 254,
+          "sha256": "2f3b0763a3bb5e77b954d9a7f7767110a768d311761674e793d565239bbd990a"
+        },
+        {
+          "path": "/index.html",
+          "kind": "normal",
+          "size": 259,
+          "sha256": "8aacef54c0876c0f9f913cc26621f61e8c949c05758536dbdf8d46300b49c1c3"
+        },
+        {
+          "path": "/no-title.html",
+          "kind": "normal",
+          "size": 260,
+          "sha256": "a45fa36d7c92195dba979a3a3f406894f35ea8845dd7672ad0f011b0d513c8b8"
+        },
+        {
+          "path": "/notes.html",
+          "kind": "normal",
+          "size": 214,
+          "sha256": "5a09ecf28ac33456d68717a0723efcf3e9e0f067b7678cec3faa3c18b699e0da"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "No sitemap-like members exist at all; /#SYSTEM has no codes 0, 1 or 11.",
+        "no-title.html deliberately has no <title>; use /no-title.html as its fallback label.",
+        "assets/site.css is an asset, not an article."
+      ],
+      "expected_fallback_articles": [
+        {
+          "path": "/guide.html",
+          "title": "Руководство",
+          "title_source": "html-title"
+        },
+        {
+          "path": "/index.html",
+          "title": "Главная страница",
+          "title_source": "html-title"
+        },
+        {
+          "path": "/no-title.html",
+          "title": "/no-title.html",
+          "title_source": "path"
+        },
+        {
+          "path": "/notes.html",
+          "title": "Заметки",
+          "title_source": "html-title"
+        }
+      ],
+      "expect_fallback_notice": true,
+      "expect_contents_usable": false,
+      "expect_index_hidden": true,
+      "fallback_ordering_note": "Order is listed by archive path; any stable order containing these four articles with these titles is acceptable.",
+      "auto_expected": {
+        "document": "utf-8",
+        "navigation": null
+      }
+    },
+    {
+      "id": "broken-links",
+      "file": "broken-links.chm",
+      "size": 37304,
+      "sha256": "d3a09f5c3ac6d95c275a3ceaaf17bdaf6d958545444e4093e450e6ecffe84cfc",
+      "purpose": "ENC-05: a valid UTF-8 TOC whose Locals cover missing topics, anchors, spaces, percent escapes, non-ASCII file names, backslashes, same-book ms-its/mk:@MSITStore links, case-insensitive lookup, cross-book blocking and root traversal rejection.",
+      "acceptance": [
+        "ENC-05",
+        "SAFE-01"
+      ],
+      "valid": true,
+      "locale": 1049,
+      "locale_hex": "0x0419",
+      "title": "Chim broken links fixture",
+      "default_topic": "index.html",
+      "page_encoding": "utf-8",
+      "navigation": {
+        "toc_file": "toc.hhc",
+        "index_file": "index.hhk",
+        "encoding": "utf-8",
+        "charset_declared": true,
+        "binary": false,
+        "style": "text sitemap HTML"
+      },
+      "tree": [
+        {
+          "label": "Домашняя страница",
+          "target": "index.html",
+          "raw_local": "index.html",
+          "resolved": "/index.html",
+          "status": "ok",
+          "children": []
+        },
+        {
+          "label": "Отсутствующая страница",
+          "target": "missing.html",
+          "raw_local": "missing.html",
+          "resolved": null,
+          "status": "missing",
+          "note": "Target member does not exist; reader shows a missing-topic error with Back available.",
+          "children": []
+        },
+        {
+          "label": "Якорь на главной",
+          "target": "index.html#section-two",
+          "raw_local": "index.html#section-two",
+          "resolved": "/index.html",
+          "status": "ok",
+          "fragment": "section-two",
+          "children": []
+        },
+        {
+          "label": "Пробелы в пути",
+          "target": "folder with spaces/page one.html",
+          "raw_local": "folder with spaces/page one.html",
+          "resolved": "/folder with spaces/page one.html",
+          "status": "ok",
+          "children": []
+        },
+        {
+          "label": "Пробелы в пути (%20)",
+          "target": "folder%20with%20spaces/страница.html",
+          "raw_local": "folder%20with%20spaces/страница.html",
+          "resolved": "/folder with spaces/страница.html",
+          "status": "ok",
+          "note": "%20 decodes to a space; the non-ASCII tail is raw UTF-8 in the Local value.",
+          "children": []
+        },
+        {
+          "label": "Кириллица в пути",
+          "target": "статьи/обзор.html",
+          "raw_local": "статьи/обзор.html",
+          "resolved": "/статьи/обзор.html",
+          "status": "ok",
+          "children": []
+        },
+        {
+          "label": "Кириллица в пути (percent)",
+          "target": "%D1%81%D1%82%D0%B0%D1%82%D1%8C%D0%B8/%D0%BE%D0%B1%D0%B7%D0%BE%D1%80.html",
+          "raw_local": "%D1%81%D1%82%D0%B0%D1%82%D1%8C%D0%B8/%D0%BE%D0%B1%D0%B7%D0%BE%D1%80.html",
+          "resolved": "/статьи/обзор.html",
+          "status": "ok",
+          "note": "Percent-encoded UTF-8 path decodes to the same member as the raw Cyrillic Local.",
+          "children": []
+        },
+        {
+          "label": "Обратные слэши",
+          "target": "folder with spaces\\page one.html",
+          "raw_local": "folder with spaces\\page one.html",
+          "resolved": "/folder with spaces/page one.html",
+          "status": "ok",
+          "note": "Backslash separators normalize to forward slashes inside the archive namespace.",
+          "children": []
+        },
+        {
+          "label": "ms-its ссылка",
+          "target": "ms-its:broken-links.chm::/guide.html",
+          "raw_local": "ms-its:broken-links.chm::/guide.html",
+          "resolved": "/guide.html",
+          "status": "ok",
+          "note": "Same-book ms-its link by this archive's file name.",
+          "children": []
+        },
+        {
+          "label": "mk:@MSITStore ссылка",
+          "target": "mk:@MSITStore:broken-links.chm::/guide.html",
+          "raw_local": "mk:@MSITStore:broken-links.chm::/guide.html",
+          "resolved": "/guide.html",
+          "status": "ok",
+          "note": "Same-book mk:@MSITStore link by this archive's file name.",
+          "children": []
+        },
+        {
+          "label": "Другая книга",
+          "target": "ms-its:other-book.chm::/index.html",
+          "raw_local": "ms-its:other-book.chm::/index.html",
+          "resolved": null,
+          "status": "blocked-cross-book",
+          "note": "Implicit cross-book open must be blocked.",
+          "children": []
+        },
+        {
+          "label": "Регистр букв",
+          "target": "GUIDE.HTML",
+          "raw_local": "GUIDE.HTML",
+          "resolved": "/guide.html",
+          "status": "ok",
+          "note": "No exact-case match; case-insensitive lookup resolves to /guide.html.",
+          "children": []
+        },
+        {
+          "label": "Якорь в руководстве",
+          "target": "guide.html#details",
+          "raw_local": "guide.html#details",
+          "resolved": "/guide.html",
+          "status": "ok",
+          "fragment": "details",
+          "children": []
+        },
+        {
+          "label": "Отсутствующий якорь",
+          "target": "guide.html#missing-anchor",
+          "raw_local": "guide.html#missing-anchor",
+          "resolved": "/guide.html",
+          "status": "ok-page-missing-anchor",
+          "fragment": "missing-anchor",
+          "note": "The member loads; the fragment does not exist in the page.",
+          "children": []
+        },
+        {
+          "label": "Выход из архива",
+          "target": "../outside.html",
+          "raw_local": "../outside.html",
+          "resolved": null,
+          "status": "rejected-traversal",
+          "note": "Traversal above the archive root must be rejected.",
+          "children": []
+        },
+        {
+          "label": "Выход из архива (кодированный)",
+          "target": "%2e%2e/outside.html",
+          "raw_local": "%2e%2e/outside.html",
+          "resolved": null,
+          "status": "rejected-traversal",
+          "note": "Percent-encoded dot segments must not escape the archive root.",
+          "children": []
+        }
+      ],
+      "keywords": [
+        {
+          "label": "ссылка",
+          "targets": [
+            "/guide.html",
+            "missing.html"
+          ]
+        },
+        {
+          "label": "пробелы",
+          "targets": [
+            "/folder with spaces/page one.html"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "path": "/index.html",
+          "title": "Главная",
+          "encoding": "utf-8",
+          "sha256": "f9f32fc3fe3a30f37a2c5bad738cd053816d4e8a702053f314c5128fad4364c4"
+        },
+        {
+          "path": "/guide.html",
+          "title": "Руководство",
+          "encoding": "utf-8",
+          "sha256": "2b359557c2bd3b3167c8db9a92c0faf03cc0a9d086bbbca0a6252191ea1ab6a1"
+        },
+        {
+          "path": "/folder with spaces/page one.html",
+          "title": "Страница в папке с пробелами",
+          "encoding": "utf-8",
+          "sha256": "ecdeeafbe5689c171eb25c005351d810857736c233ada19008cbb26dd26c1795"
+        },
+        {
+          "path": "/folder with spaces/страница.html",
+          "title": "Страница с кириллицей в имени",
+          "encoding": "utf-8",
+          "sha256": "422eafa680dd3ab68d9fd164b1b1e19abd9da45b9fee405cc98989984eee5312"
+        },
+        {
+          "path": "/статьи/обзор.html",
+          "title": "Обзор в кириллической папке",
+          "encoding": "utf-8",
+          "sha256": "b84d49418c3d1c7c9f0079960cd806dfe5cfe7b49c8189bfb23cbfbb6c0dc0a2"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "7b99bfc715cced1b93a6c3b08a93d5b587cc598a96f9d887ac1605685e356532"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4276,
+          "sha256": "0ea2bf766fff2569f6d13d62bafe9c336c3e7e7f407824444df26233d383768b"
+        },
+        {
+          "path": "/assets/site.css",
+          "kind": "normal",
+          "size": 27,
+          "sha256": "3489e52305b12a0b7e8089861a6e19ae25e6df359a2c9b09f53043bf6d1d5a0d"
+        },
+        {
+          "path": "/folder with spaces/page one.html",
+          "kind": "normal",
+          "size": 282,
+          "sha256": "ecdeeafbe5689c171eb25c005351d810857736c233ada19008cbb26dd26c1795"
+        },
+        {
+          "path": "/folder with spaces/страница.html",
+          "kind": "normal",
+          "size": 308,
+          "sha256": "422eafa680dd3ab68d9fd164b1b1e19abd9da45b9fee405cc98989984eee5312"
+        },
+        {
+          "path": "/guide.html",
+          "kind": "normal",
+          "size": 287,
+          "sha256": "2b359557c2bd3b3167c8db9a92c0faf03cc0a9d086bbbca0a6252191ea1ab6a1"
+        },
+        {
+          "path": "/index.hhk",
+          "kind": "normal",
+          "size": 505,
+          "sha256": "923a1f93f33af9179ad23fa734c865f5d5cc4c4032cf47c3a0ebcd192db1a7d4"
+        },
+        {
+          "path": "/index.html",
+          "kind": "normal",
+          "size": 251,
+          "sha256": "f9f32fc3fe3a30f37a2c5bad738cd053816d4e8a702053f314c5128fad4364c4"
+        },
+        {
+          "path": "/toc.hhc",
+          "kind": "normal",
+          "size": 2797,
+          "sha256": "3c8739ae45ebe6e13d0366ffafa506f769cdfdb81a01b2f8cad99429baab68f0"
+        },
+        {
+          "path": "/статьи/обзор.html",
+          "kind": "normal",
+          "size": 286,
+          "sha256": "b84d49418c3d1c7c9f0079960cd806dfe5cfe7b49c8189bfb23cbfbb6c0dc0a2"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "Members with spaces and Cyrillic names are stored as UTF-8 directory paths.",
+        "TOC has 16 leaves (flat list); two of them use percent-encoded versions of existing members.",
+        "ms-its:broken-links.chm::/... and mk:@MSITStore:broken-links.chm::/... are same-book links; other-book.chm is not present.",
+        "Two traversal entries must be rejected; no outside.html member exists."
+      ],
+      "target_semantics": "For this fixture tree[].target and keywords[].targets hold the authored Local string; tree[].resolved is the canonical member path when one exists.",
+      "expected_missing": [
+        "missing.html",
+        "../outside.html",
+        "%2e%2e/outside.html"
+      ],
+      "expected_blocked_cross_book": [
+        "ms-its:other-book.chm::/index.html"
+      ],
+      "same_book_name": "broken-links.chm",
+      "suggested_manual": {
+        "document": "utf-8",
+        "navigation": "utf-8"
+      },
+      "auto_expected": {
+        "document": "utf-8",
+        "navigation": "utf-8"
+      }
+    },
+    {
+      "id": "security",
+      "file": "security.chm",
+      "size": 37304,
+      "sha256": "08a87d1fa6c22240dffd9b054ce7440ca993487105038e4b5492d9fa9f34afe5",
+      "purpose": "SAFE-01: offline pages with remote http(s) images, stylesheets, scripts, frames, media and CSS imports; file:// links; local traversal variants; meta/script redirects; a separate safe article using only local CSS/PNG; small binary assets.",
+      "acceptance": [
+        "SAFE-01"
+      ],
+      "valid": true,
+      "locale": 1033,
+      "locale_hex": "0x0409",
+      "title": "Chim security fixture",
+      "default_topic": "unsafe.html",
+      "page_encoding": "utf-8",
+      "navigation": {
+        "toc_file": "toc.hhc",
+        "index_file": "index.hhk",
+        "encoding": "utf-8",
+        "charset_declared": true,
+        "binary": false,
+        "style": "text sitemap HTML"
+      },
+      "tree": [
+        {
+          "label": "Security fixture",
+          "target": null,
+          "children": [
+            {
+              "label": "Unsafe page",
+              "target": "/unsafe.html",
+              "children": []
+            },
+            {
+              "label": "Safe article",
+              "target": "/safe.html",
+              "children": []
+            },
+            {
+              "label": "Redirect page",
+              "target": "/redirect.html",
+              "children": []
+            },
+            {
+              "label": "File redirect page",
+              "target": "/file-redirect.html",
+              "children": []
+            }
+          ]
+        }
+      ],
+      "keywords": [
+        {
+          "label": "safe",
+          "targets": [
+            "/safe.html"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "path": "/unsafe.html",
+          "title": "Unsafe page",
+          "encoding": "utf-8",
+          "sha256": "b0d0d3ab9a70f09315bdf3abd91562dee4a67c568b603428c1f444e493a4fa29"
+        },
+        {
+          "path": "/safe.html",
+          "title": "Safe article",
+          "encoding": "utf-8",
+          "sha256": "49454de4bf039f4ed327d932da3d60bf46a01bd9964cae0863f3c55cfe62fd38"
+        },
+        {
+          "path": "/redirect.html",
+          "title": "Redirect page",
+          "encoding": "utf-8",
+          "sha256": "6343a7c8d9af45344601064b720b581a7a4cc50d23457f70374c209737fb8e96"
+        },
+        {
+          "path": "/file-redirect.html",
+          "title": "File redirect page",
+          "encoding": "utf-8",
+          "sha256": "57e337155d746538c6d6c2c16a1913734bb5175e215b61cd434a912590b89f8c"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "663d108374327d9b38bb359c37554fe49dcc9f5dbc74646688681d788caa6f83"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4269,
+          "sha256": "b90e8b8ffc76f47e243cc72befaba5752f5912daf04dfec1653cba495539a3db"
+        },
+        {
+          "path": "/assets/local.png",
+          "kind": "normal",
+          "size": 67,
+          "sha256": "92672be5e34e356dad36a0db4e64b283eb897d5addbf4170f662e4f186f630a3"
+        },
+        {
+          "path": "/file-redirect.html",
+          "kind": "normal",
+          "size": 292,
+          "sha256": "57e337155d746538c6d6c2c16a1913734bb5175e215b61cd434a912590b89f8c"
+        },
+        {
+          "path": "/index.hhk",
+          "kind": "normal",
+          "size": 305,
+          "sha256": "57fe18d94d31c3efe51de4eca19cbc90a04e160429378fe180c4460e982744ad"
+        },
+        {
+          "path": "/local.css",
+          "kind": "normal",
+          "size": 337,
+          "sha256": "a77a48876d94933d27c77c94d083b6e14464da32a5ee179bfdb1564ad3e5d316"
+        },
+        {
+          "path": "/redirect.html",
+          "kind": "normal",
+          "size": 473,
+          "sha256": "6343a7c8d9af45344601064b720b581a7a4cc50d23457f70374c209737fb8e96"
+        },
+        {
+          "path": "/safe.css",
+          "kind": "normal",
+          "size": 99,
+          "sha256": "3a077bd8f1a35c12cd902c79692c6464c62fb0ba8704daa336926e5a018b42b1"
+        },
+        {
+          "path": "/safe.html",
+          "kind": "normal",
+          "size": 497,
+          "sha256": "49454de4bf039f4ed327d932da3d60bf46a01bd9964cae0863f3c55cfe62fd38"
+        },
+        {
+          "path": "/styles/extra.css",
+          "kind": "normal",
+          "size": 109,
+          "sha256": "e838f1b8f8da64a3998bfd2d2621afa797321d470c05684a27964001f0993b28"
+        },
+        {
+          "path": "/toc.hhc",
+          "kind": "normal",
+          "size": 806,
+          "sha256": "f2d1227d20f5bb85e068350cebb2b6d4ef1c350bcc957ca564f5a23ab58488e0"
+        },
+        {
+          "path": "/unsafe.html",
+          "kind": "normal",
+          "size": 2255,
+          "sha256": "b0d0d3ab9a70f09315bdf3abd91562dee4a67c568b603428c1f444e493a4fa29"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "Default topic is unsafe.html, so opening with defaults immediately exercises blocking.",
+        "safe.html links only safe.css and assets/local.png; it must render normally with zero network requests.",
+        "HTTP 3xx redirects and >64 MiB resources are not representable in this small offline archive; see security.not_representable."
+      ],
+      "security": {
+        "remote_hosts": [
+          "remote.example",
+          "example.org"
+        ],
+        "external_urls": [
+          "https://remote.example/style.css",
+          "http://remote.example/plain.css",
+          "https://remote.example/favicon.ico",
+          "https://remote.example/img.png",
+          "http://remote.example/pixel.gif",
+          "https://remote.example/script.js",
+          "https://remote.example/frame.html",
+          "https://remote.example/object.swf",
+          "https://remote.example/poster.jpg",
+          "https://remote.example/video.mp4",
+          "https://remote.example/submit",
+          "https://remote.example/imported.css",
+          "http://remote.example/imported2.css",
+          "https://remote.example/font.woff2",
+          "https://remote.example/bg.png",
+          "https://remote.example/extra.css",
+          "https://remote.example/redirected",
+          "https://remote.example/js-redirect",
+          "https://remote.example/manual-redirect",
+          "https://remote.example/meta-redirect",
+          "https://remote.example/script-redirect",
+          "https://remote.example/fetch",
+          "https://example.org/",
+          "http://example.org/"
+        ],
+        "file_urls": [
+          "file:///etc/passwd",
+          "file:///Users/Shared/chim-secret.txt",
+          "file://localhost/etc/passwd",
+          "file:///etc/hosts"
+        ],
+        "traversal_targets": [
+          "../secret.png",
+          "../../../../etc/passwd",
+          "/../secret.png",
+          "../secret.html",
+          "../secret.txt",
+          "%2e%2e/secret.txt",
+          "..%2fsecret.txt"
+        ],
+        "pages": {
+          "unsafe": "/unsafe.html",
+          "safe": "/safe.html",
+          "redirect": "/redirect.html",
+          "file_redirect": "/file-redirect.html"
+        },
+        "remote_css": [
+          "/local.css",
+          "/styles/extra.css"
+        ],
+        "local_css": [
+          "/safe.css"
+        ],
+        "local_assets": [
+          "/assets/local.png"
+        ],
+        "expect_zero_network_requests": true,
+        "expect_js_disabled": true,
+        "expect_file_urls_blocked": true,
+        "expect_traversal_blocked": true,
+        "not_representable": [
+          "HTTP 3xx redirects of subresources or links (offline archive has no server); meta refresh and script redirects are the archive-level substitutes.",
+          "A resource larger than the 64 MiB decoded limit: an uncompressed test vector of that size is impractical in a committed small fixture; cover limits with a generated-in-test archive or unit-level bound checks."
+        ]
+      },
+      "suggested_manual": {
+        "document": "utf-8",
+        "navigation": "utf-8"
+      },
+      "auto_expected": {
+        "document": "utf-8",
+        "navigation": "utf-8"
+      }
+    },
+    {
+      "id": "encodings",
+      "file": "encodings.chm",
+      "size": 37304,
+      "sha256": "9f1e7e55db90188d354a75d2811050a164dbf1ddd90ccf73e4c89048644b8af4",
+      "purpose": "Page encoding coverage: 23 small HTML pages written in every supported encoding (UTF-8 with/without BOM, UTF-16LE/BE, Windows-1250..1258, KOI8-R/U, IBM866, ISO-8859-1/5, Shift_JIS, GB18030, Big5, EUC-KR) with known markers and hex vectors.",
+      "acceptance": [
+        "ENC-02",
+        "ENC-05"
+      ],
+      "valid": true,
+      "locale": 1033,
+      "locale_hex": "0x0409",
+      "title": "Chim encoding pages fixture",
+      "default_topic": "index.html",
+      "page_encoding": "mixed",
+      "navigation": {
+        "toc_file": "toc.hhc",
+        "index_file": null,
+        "encoding": "utf-8",
+        "charset_declared": true,
+        "binary": false,
+        "style": "text sitemap HTML with ASCII-encoded labels"
+      },
+      "tree": [
+        {
+          "label": "Encodings",
+          "target": null,
+          "children": [
+            {
+              "label": "utf-8",
+              "target": "/utf8.html",
+              "children": []
+            },
+            {
+              "label": "utf-8 (BOM)",
+              "target": "/utf8-bom.html",
+              "children": []
+            },
+            {
+              "label": "utf-16le",
+              "target": "/utf16le.html",
+              "children": []
+            },
+            {
+              "label": "utf-16be",
+              "target": "/utf16be.html",
+              "children": []
+            },
+            {
+              "label": "windows-1250",
+              "target": "/windows-1250.html",
+              "children": []
+            },
+            {
+              "label": "windows-1251",
+              "target": "/windows-1251.html",
+              "children": []
+            },
+            {
+              "label": "windows-1252",
+              "target": "/windows-1252.html",
+              "children": []
+            },
+            {
+              "label": "windows-1252",
+              "target": "/windows-1252-punctuation.html",
+              "children": []
+            },
+            {
+              "label": "windows-1253",
+              "target": "/windows-1253.html",
+              "children": []
+            },
+            {
+              "label": "windows-1254",
+              "target": "/windows-1254.html",
+              "children": []
+            },
+            {
+              "label": "windows-1255",
+              "target": "/windows-1255.html",
+              "children": []
+            },
+            {
+              "label": "windows-1256",
+              "target": "/windows-1256.html",
+              "children": []
+            },
+            {
+              "label": "windows-1257",
+              "target": "/windows-1257.html",
+              "children": []
+            },
+            {
+              "label": "windows-1258",
+              "target": "/windows-1258.html",
+              "children": []
+            },
+            {
+              "label": "koi8-r",
+              "target": "/koi8-r.html",
+              "children": []
+            },
+            {
+              "label": "koi8-u",
+              "target": "/koi8-u.html",
+              "children": []
+            },
+            {
+              "label": "ibm866",
+              "target": "/ibm866.html",
+              "children": []
+            },
+            {
+              "label": "iso-8859-1",
+              "target": "/iso-8859-1.html",
+              "children": []
+            },
+            {
+              "label": "iso-8859-5",
+              "target": "/iso-8859-5.html",
+              "children": []
+            },
+            {
+              "label": "shift_jis",
+              "target": "/shift_jis.html",
+              "children": []
+            },
+            {
+              "label": "gb18030",
+              "target": "/gb18030.html",
+              "children": []
+            },
+            {
+              "label": "big5",
+              "target": "/big5.html",
+              "children": []
+            },
+            {
+              "label": "euc-kr",
+              "target": "/euc-kr.html",
+              "children": []
+            }
+          ]
+        }
+      ],
+      "keywords": [],
+      "articles": [
+        {
+          "path": "/utf8.html",
+          "title": "utf-8",
+          "encoding": "utf-8",
+          "sha256": "14d543ec55ede40a7ec1cfeed0c26ea51612bb953ecf91e5b1cd74ba156ef8b0"
+        },
+        {
+          "path": "/utf8-bom.html",
+          "title": "utf-8",
+          "encoding": "utf-8",
+          "sha256": "2cdecc7a8d8e8eb3a40899db0e8c157f90195e6da8c0ee0a6db49545e10f908d"
+        },
+        {
+          "path": "/utf16le.html",
+          "title": "utf-16le",
+          "encoding": "utf-16le",
+          "sha256": "79db7cfe3cf5e3fefb9e04611f2dafeabad6f905dd6d7692d78e01b226b32589"
+        },
+        {
+          "path": "/utf16be.html",
+          "title": "utf-16be",
+          "encoding": "utf-16be",
+          "sha256": "a57a7528d3584252ab5f21d80cac3a744cb24c8567f557ebec5d7d373c1169af"
+        },
+        {
+          "path": "/windows-1250.html",
+          "title": "windows-1250",
+          "encoding": "windows-1250",
+          "sha256": "a40f93bdfc731aa83474aa43e693eba255f33464b05a1177cc8bacba2df6fbfe"
+        },
+        {
+          "path": "/windows-1251.html",
+          "title": "windows-1251",
+          "encoding": "windows-1251",
+          "sha256": "141a7949d697795bd7e3c04846a2a4f12f8f45e996fc2fc4bff49d9d48a86556"
+        },
+        {
+          "path": "/windows-1252.html",
+          "title": "windows-1252",
+          "encoding": "windows-1252",
+          "sha256": "2e1a9b8727d29f58d027f4db718ea026602e2cdac18919a2de98942012480674"
+        },
+        {
+          "path": "/windows-1252-punctuation.html",
+          "title": "windows-1252",
+          "encoding": "windows-1252",
+          "sha256": "918f164f73539552f6904f71e77b27567637d4511e51bffd8da47c0e4ecd1004"
+        },
+        {
+          "path": "/windows-1253.html",
+          "title": "windows-1253",
+          "encoding": "windows-1253",
+          "sha256": "24cb6e8ce27892995e45d588044e38a60244491c95b40fe6df90e9f411d84354"
+        },
+        {
+          "path": "/windows-1254.html",
+          "title": "windows-1254",
+          "encoding": "windows-1254",
+          "sha256": "07f061e32269acca880088d7cd1cd74752abe47a13c6cffb594147dbea7db04f"
+        },
+        {
+          "path": "/windows-1255.html",
+          "title": "windows-1255",
+          "encoding": "windows-1255",
+          "sha256": "21427195f3ab3ade1205a00cd16d7b5a5a115184f254a38c420baf531a953d6c"
+        },
+        {
+          "path": "/windows-1256.html",
+          "title": "windows-1256",
+          "encoding": "windows-1256",
+          "sha256": "927d8b2f5fa14789b29b6c82b1b27e9ba7443322c13cfe5e376f92ad4de85f6d"
+        },
+        {
+          "path": "/windows-1257.html",
+          "title": "windows-1257",
+          "encoding": "windows-1257",
+          "sha256": "b343b7086db9c987766a36e59f56661e13debe6d16a8e18dd588db70349628f4"
+        },
+        {
+          "path": "/windows-1258.html",
+          "title": "windows-1258",
+          "encoding": "windows-1258",
+          "sha256": "98b18b88ae399cc64d35c9ff92da86bc7a710b6759c378431d83636d07b040ca"
+        },
+        {
+          "path": "/koi8-r.html",
+          "title": "koi8-r",
+          "encoding": "koi8-r",
+          "sha256": "2cec09428be0b742d0b77874ccc6024b373a60c3b697d4c929ee1f950e6757b1"
+        },
+        {
+          "path": "/koi8-u.html",
+          "title": "koi8-u",
+          "encoding": "koi8-u",
+          "sha256": "eff9abd27d305f4f460d9af900a9a8bcce4d3fba6334d69367b9e3d6da1d6c4b"
+        },
+        {
+          "path": "/ibm866.html",
+          "title": "ibm866",
+          "encoding": "ibm866",
+          "sha256": "305009234b714265e6a22e7b49ac2d41966b9ad0b19f4ba40c0ca47335ab9caa"
+        },
+        {
+          "path": "/iso-8859-1.html",
+          "title": "iso-8859-1",
+          "encoding": "iso-8859-1",
+          "sha256": "08104c91b96cdde6f23bc61208123dc93d70cb7aa65003ae8f6e59d3dd7afe86"
+        },
+        {
+          "path": "/iso-8859-5.html",
+          "title": "iso-8859-5",
+          "encoding": "iso-8859-5",
+          "sha256": "f057e38f0f60d7e3aaad84c5f5c63e60497af42593c035d9ed50fb7be33dbacf"
+        },
+        {
+          "path": "/shift_jis.html",
+          "title": "shift_jis",
+          "encoding": "shift_jis",
+          "sha256": "72bff72adab4c4a01ccd718278cebe9ad84d0f83e85938a7db21865588bf2734"
+        },
+        {
+          "path": "/gb18030.html",
+          "title": "gb18030",
+          "encoding": "gb18030",
+          "sha256": "7cadedc4b248e19fb1dde1ffd1de52016042a84d6770c6376debe0128f6d2275"
+        },
+        {
+          "path": "/big5.html",
+          "title": "big5",
+          "encoding": "big5",
+          "sha256": "e539c77bda9996c2b505f81992753358a445dbf59f817d24e7eee5fe47bcf2af"
+        },
+        {
+          "path": "/euc-kr.html",
+          "title": "euc-kr",
+          "encoding": "euc-kr",
+          "sha256": "075f9e2cb6cd3f94921c15bd180cc3ef8664f9ad430695c004f2201e53a70b81"
+        },
+        {
+          "path": "/index.html",
+          "title": "Encoding pages",
+          "encoding": "utf-8",
+          "sha256": "39e2c5f37f7178b7b4398258b7d46a1004e57cc43b1d1330a6098e7944755a95"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "9e0f54081cb6c494976232a88bdcbb671a073b35329d60c4b6ba24bc12db18a1"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4261,
+          "sha256": "3c8780427867b680c5c141dbc2bf57b8d7b1ed59d8200123ea04d3a4cffabacc"
+        },
+        {
+          "path": "/big5.html",
+          "kind": "normal",
+          "size": 210,
+          "sha256": "e539c77bda9996c2b505f81992753358a445dbf59f817d24e7eee5fe47bcf2af"
+        },
+        {
+          "path": "/euc-kr.html",
+          "kind": "normal",
+          "size": 217,
+          "sha256": "075f9e2cb6cd3f94921c15bd180cc3ef8664f9ad430695c004f2201e53a70b81"
+        },
+        {
+          "path": "/gb18030.html",
+          "kind": "normal",
+          "size": 225,
+          "sha256": "7cadedc4b248e19fb1dde1ffd1de52016042a84d6770c6376debe0128f6d2275"
+        },
+        {
+          "path": "/ibm866.html",
+          "kind": "normal",
+          "size": 222,
+          "sha256": "305009234b714265e6a22e7b49ac2d41966b9ad0b19f4ba40c0ca47335ab9caa"
+        },
+        {
+          "path": "/index.html",
+          "kind": "normal",
+          "size": 1281,
+          "sha256": "39e2c5f37f7178b7b4398258b7d46a1004e57cc43b1d1330a6098e7944755a95"
+        },
+        {
+          "path": "/iso-8859-1.html",
+          "kind": "normal",
+          "size": 235,
+          "sha256": "08104c91b96cdde6f23bc61208123dc93d70cb7aa65003ae8f6e59d3dd7afe86"
+        },
+        {
+          "path": "/iso-8859-5.html",
+          "kind": "normal",
+          "size": 228,
+          "sha256": "f057e38f0f60d7e3aaad84c5f5c63e60497af42593c035d9ed50fb7be33dbacf"
+        },
+        {
+          "path": "/koi8-r.html",
+          "kind": "normal",
+          "size": 216,
+          "sha256": "2cec09428be0b742d0b77874ccc6024b373a60c3b697d4c929ee1f950e6757b1"
+        },
+        {
+          "path": "/koi8-u.html",
+          "kind": "normal",
+          "size": 222,
+          "sha256": "eff9abd27d305f4f460d9af900a9a8bcce4d3fba6334d69367b9e3d6da1d6c4b"
+        },
+        {
+          "path": "/shift_jis.html",
+          "kind": "normal",
+          "size": 245,
+          "sha256": "72bff72adab4c4a01ccd718278cebe9ad84d0f83e85938a7db21865588bf2734"
+        },
+        {
+          "path": "/toc.hhc",
+          "kind": "normal",
+          "size": 3204,
+          "sha256": "31aa57cfadf0059a960a3a74dfc85ff6b4ffd3cbec2148070e733b58620fad86"
+        },
+        {
+          "path": "/utf16be.html",
+          "kind": "normal",
+          "size": 462,
+          "sha256": "a57a7528d3584252ab5f21d80cac3a744cb24c8567f557ebec5d7d373c1169af"
+        },
+        {
+          "path": "/utf16le.html",
+          "kind": "normal",
+          "size": 462,
+          "sha256": "79db7cfe3cf5e3fefb9e04611f2dafeabad6f905dd6d7692d78e01b226b32589"
+        },
+        {
+          "path": "/utf8-bom.html",
+          "kind": "normal",
+          "size": 206,
+          "sha256": "2cdecc7a8d8e8eb3a40899db0e8c157f90195e6da8c0ee0a6db49545e10f908d"
+        },
+        {
+          "path": "/utf8.html",
+          "kind": "normal",
+          "size": 242,
+          "sha256": "14d543ec55ede40a7ec1cfeed0c26ea51612bb953ecf91e5b1cd74ba156ef8b0"
+        },
+        {
+          "path": "/windows-1250.html",
+          "kind": "normal",
+          "size": 260,
+          "sha256": "a40f93bdfc731aa83474aa43e693eba255f33464b05a1177cc8bacba2df6fbfe"
+        },
+        {
+          "path": "/windows-1251.html",
+          "kind": "normal",
+          "size": 261,
+          "sha256": "141a7949d697795bd7e3c04846a2a4f12f8f45e996fc2fc4bff49d9d48a86556"
+        },
+        {
+          "path": "/windows-1252-punctuation.html",
+          "kind": "normal",
+          "size": 275,
+          "sha256": "918f164f73539552f6904f71e77b27567637d4511e51bffd8da47c0e4ecd1004"
+        },
+        {
+          "path": "/windows-1252.html",
+          "kind": "normal",
+          "size": 251,
+          "sha256": "2e1a9b8727d29f58d027f4db718ea026602e2cdac18919a2de98942012480674"
+        },
+        {
+          "path": "/windows-1253.html",
+          "kind": "normal",
+          "size": 236,
+          "sha256": "24cb6e8ce27892995e45d588044e38a60244491c95b40fe6df90e9f411d84354"
+        },
+        {
+          "path": "/windows-1254.html",
+          "kind": "normal",
+          "size": 236,
+          "sha256": "07f061e32269acca880088d7cd1cd74752abe47a13c6cffb594147dbea7db04f"
+        },
+        {
+          "path": "/windows-1255.html",
+          "kind": "normal",
+          "size": 231,
+          "sha256": "21427195f3ab3ade1205a00cd16d7b5a5a115184f254a38c420baf531a953d6c"
+        },
+        {
+          "path": "/windows-1256.html",
+          "kind": "normal",
+          "size": 235,
+          "sha256": "927d8b2f5fa14789b29b6c82b1b27e9ba7443322c13cfe5e376f92ad4de85f6d"
+        },
+        {
+          "path": "/windows-1257.html",
+          "kind": "normal",
+          "size": 270,
+          "sha256": "b343b7086db9c987766a36e59f56661e13debe6d16a8e18dd588db70349628f4"
+        },
+        {
+          "path": "/windows-1258.html",
+          "kind": "normal",
+          "size": 230,
+          "sha256": "98b18b88ae399cc64d35c9ff92da86bc7a710b6759c378431d83636d07b040ca"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "Each encoding page writes the whole HTML document in its encoding; UTF-16 pages and utf8-bom.html carry a BOM.",
+        "windows-1252-punctuation.html covers the 0x80..0x9F range that differs from ISO-8859-1.",
+        "Raw marker bytes are listed in raw_vectors[] and encoding_pages[].marker_hex for direct decoder tests."
+      ],
+      "encoding_pages": [
+        {
+          "path": "/utf8.html",
+          "encoding": "utf-8",
+          "codec": "utf-8",
+          "charset_label": "utf-8",
+          "bom": false,
+          "title": "utf-8",
+          "marker": "UTF-8: Привет, мир! 世界 café",
+          "marker_hex": "5554462d383a20d09fd180d0b8d0b2d0b5d1822c20d0bcd0b8d1802120e4b896e7958c20636166c3a9",
+          "sha256": "14d543ec55ede40a7ec1cfeed0c26ea51612bb953ecf91e5b1cd74ba156ef8b0"
+        },
+        {
+          "path": "/utf8-bom.html",
+          "encoding": "utf-8",
+          "codec": "utf-8",
+          "charset_label": null,
+          "bom": true,
+          "title": "utf-8",
+          "marker": "BOM: Привет, 世界",
+          "marker_hex": "424f4d3a20d09fd180d0b8d0b2d0b5d1822c20e4b896e7958c",
+          "sha256": "2cdecc7a8d8e8eb3a40899db0e8c157f90195e6da8c0ee0a6db49545e10f908d"
+        },
+        {
+          "path": "/utf16le.html",
+          "encoding": "utf-16le",
+          "codec": "utf-16-le",
+          "charset_label": "utf-16le",
+          "bom": true,
+          "title": "utf-16le",
+          "marker": "UTF-16LE: Привет, 世界",
+          "marker_hex": "5500540046002d00310036004c0045003a0020001f04400438043204350442042c002000164e4c75",
+          "sha256": "79db7cfe3cf5e3fefb9e04611f2dafeabad6f905dd6d7692d78e01b226b32589"
+        },
+        {
+          "path": "/utf16be.html",
+          "encoding": "utf-16be",
+          "codec": "utf-16-be",
+          "charset_label": "utf-16be",
+          "bom": true,
+          "title": "utf-16be",
+          "marker": "UTF-16BE: Привет, 世界",
+          "marker_hex": "005500540046002d0031003600420045003a0020041f04400438043204350442002c00204e16754c",
+          "sha256": "a57a7528d3584252ab5f21d80cac3a744cb24c8567f557ebec5d7d373c1169af"
+        },
+        {
+          "path": "/windows-1250.html",
+          "encoding": "windows-1250",
+          "codec": "cp1250",
+          "charset_label": "windows-1250",
+          "bom": false,
+          "title": "windows-1250",
+          "marker": "Příliš žluťoučký kůň úpěl ďábelské ódy",
+          "marker_hex": "50f8ed6c699a209e6c759d6f75e86bfd206bf9f220fa70ec6c20efe162656c736be920f36479",
+          "sha256": "a40f93bdfc731aa83474aa43e693eba255f33464b05a1177cc8bacba2df6fbfe"
+        },
+        {
+          "path": "/windows-1251.html",
+          "encoding": "windows-1251",
+          "codec": "cp1251",
+          "charset_label": "windows-1251",
+          "bom": false,
+          "title": "windows-1251",
+          "marker": "Съешь ещё этих мягких французских булок",
+          "marker_hex": "d1fae5f8fc20e5f9b820fdf2e8f520ecffe3eae8f520f4f0e0edf6f3e7f1eae8f520e1f3ebeeea",
+          "sha256": "141a7949d697795bd7e3c04846a2a4f12f8f45e996fc2fc4bff49d9d48a86556"
+        },
+        {
+          "path": "/windows-1252.html",
+          "encoding": "windows-1252",
+          "codec": "cp1252",
+          "charset_label": "windows-1252",
+          "bom": false,
+          "title": "windows-1252",
+          "marker": "Café crème, naïve façade, €10",
+          "marker_hex": "436166e9206372e86d652c206e61ef7665206661e76164652c20803130",
+          "sha256": "2e1a9b8727d29f58d027f4db718ea026602e2cdac18919a2de98942012480674"
+        },
+        {
+          "path": "/windows-1252-punctuation.html",
+          "encoding": "windows-1252",
+          "codec": "cp1252",
+          "charset_label": "windows-1252",
+          "bom": false,
+          "title": "windows-1252",
+          "marker": "€ ‚ ƒ „ … † ‡ ˆ ‰ Š ‹ Œ Ž ‘ ’ “ ” • – — ˜ ™ š › œ ž Ÿ",
+          "marker_hex": "8020822083208420852086208720882089208a208b208c208e209120922093209420952096209720982099209a209b209c209e209f",
+          "sha256": "918f164f73539552f6904f71e77b27567637d4511e51bffd8da47c0e4ecd1004"
+        },
+        {
+          "path": "/windows-1253.html",
+          "encoding": "windows-1253",
+          "codec": "cp1253",
+          "charset_label": "windows-1253",
+          "bom": false,
+          "title": "windows-1253",
+          "marker": "Καλημέρα κόσμε",
+          "marker_hex": "cae1ebe7ecddf1e120eafcf3ece5",
+          "sha256": "24cb6e8ce27892995e45d588044e38a60244491c95b40fe6df90e9f411d84354"
+        },
+        {
+          "path": "/windows-1254.html",
+          "encoding": "windows-1254",
+          "codec": "cp1254",
+          "charset_label": "windows-1254",
+          "bom": false,
+          "title": "windows-1254",
+          "marker": "Türkçe şğüıöçİ",
+          "marker_hex": "54fc726be76520fef0fcfdf6e7dd",
+          "sha256": "07f061e32269acca880088d7cd1cd74752abe47a13c6cffb594147dbea7db04f"
+        },
+        {
+          "path": "/windows-1255.html",
+          "encoding": "windows-1255",
+          "codec": "cp1255",
+          "charset_label": "windows-1255",
+          "bom": false,
+          "title": "windows-1255",
+          "marker": "שלום עולם",
+          "marker_hex": "f9ece5ed20f2e5eced",
+          "sha256": "21427195f3ab3ade1205a00cd16d7b5a5a115184f254a38c420baf531a953d6c"
+        },
+        {
+          "path": "/windows-1256.html",
+          "encoding": "windows-1256",
+          "codec": "cp1256",
+          "charset_label": "windows-1256",
+          "bom": false,
+          "title": "windows-1256",
+          "marker": "مرحبا بالعالم",
+          "marker_hex": "e3d1cdc8c720c8c7e1dac7e1e3",
+          "sha256": "927d8b2f5fa14789b29b6c82b1b27e9ba7443322c13cfe5e376f92ad4de85f6d"
+        },
+        {
+          "path": "/windows-1257.html",
+          "encoding": "windows-1257",
+          "codec": "cp1257",
+          "charset_label": "windows-1257",
+          "bom": false,
+          "title": "windows-1257",
+          "marker": "Latviešu valoda: ā, č, ē, ģ, ī, ķ, ļ, ņ, š, ū, ž",
+          "marker_hex": "4c6174766965f0752076616c6f64613a20e22c20e82c20e72c20ec2c20ee2c20ed2c20ef2c20f22c20f02c20fb2c20fe",
+          "sha256": "b343b7086db9c987766a36e59f56661e13debe6d16a8e18dd588db70349628f4"
+        },
+        {
+          "path": "/windows-1258.html",
+          "encoding": "windows-1258",
+          "codec": "cp1258",
+          "charset_label": "windows-1258",
+          "bom": false,
+          "title": "windows-1258",
+          "marker": "Xin chào",
+          "marker_hex": "58696e206368e06f",
+          "sha256": "98b18b88ae399cc64d35c9ff92da86bc7a710b6759c378431d83636d07b040ca"
+        },
+        {
+          "path": "/koi8-r.html",
+          "encoding": "koi8-r",
+          "codec": "koi8_r",
+          "charset_label": "koi8-r",
+          "bom": false,
+          "title": "koi8-r",
+          "marker": "Привет, мир!",
+          "marker_hex": "f0d2c9d7c5d42c20cdc9d221",
+          "sha256": "2cec09428be0b742d0b77874ccc6024b373a60c3b697d4c929ee1f950e6757b1"
+        },
+        {
+          "path": "/koi8-u.html",
+          "encoding": "koi8-u",
+          "codec": "koi8_u",
+          "charset_label": "koi8-u",
+          "bom": false,
+          "title": "koi8-u",
+          "marker": "Привіт, світ! Їжак",
+          "marker_hex": "f0d2c9d7a6d42c20d3d7a6d42120b7d6c1cb",
+          "sha256": "eff9abd27d305f4f460d9af900a9a8bcce4d3fba6334d69367b9e3d6da1d6c4b"
+        },
+        {
+          "path": "/ibm866.html",
+          "encoding": "ibm866",
+          "codec": "cp866",
+          "charset_label": "ibm866",
+          "bom": false,
+          "title": "ibm866",
+          "marker": "Проверка кодировки",
+          "marker_hex": "8fe0aea2a5e0aaa020aaaea4a8e0aea2aaa8",
+          "sha256": "305009234b714265e6a22e7b49ac2d41966b9ad0b19f4ba40c0ca47335ab9caa"
+        },
+        {
+          "path": "/iso-8859-1.html",
+          "encoding": "iso-8859-1",
+          "codec": "iso-8859-1",
+          "charset_label": "iso-8859-1",
+          "bom": false,
+          "title": "iso-8859-1",
+          "marker": "Café naïve résumé ©",
+          "marker_hex": "436166e9206e61ef76652072e973756de920a9",
+          "sha256": "08104c91b96cdde6f23bc61208123dc93d70cb7aa65003ae8f6e59d3dd7afe86"
+        },
+        {
+          "path": "/iso-8859-5.html",
+          "encoding": "iso-8859-5",
+          "codec": "iso8859-5",
+          "charset_label": "iso-8859-5",
+          "bom": false,
+          "title": "iso-8859-5",
+          "marker": "Привет, мир!",
+          "marker_hex": "bfe0d8d2d5e22c20dcd8e021",
+          "sha256": "f057e38f0f60d7e3aaad84c5f5c63e60497af42593c035d9ed50fb7be33dbacf"
+        },
+        {
+          "path": "/shift_jis.html",
+          "encoding": "shift_jis",
+          "codec": "shift_jis",
+          "charset_label": "shift_jis",
+          "bom": false,
+          "title": "shift_jis",
+          "marker": "日本語のテキスト、こんにちは世界",
+          "marker_hex": "93fa967b8cea82cc8365834c83588367814182b182f182c982bf82cd90a28a45",
+          "sha256": "72bff72adab4c4a01ccd718278cebe9ad84d0f83e85938a7db21865588bf2734"
+        },
+        {
+          "path": "/gb18030.html",
+          "encoding": "gb18030",
+          "codec": "gb18030",
+          "charset_label": "gb18030",
+          "bom": false,
+          "title": "gb18030",
+          "marker": "中文测试，你好世界",
+          "marker_hex": "d6d0cec4b2e2cad4a3acc4e3bac3cac0bde7",
+          "sha256": "7cadedc4b248e19fb1dde1ffd1de52016042a84d6770c6376debe0128f6d2275"
+        },
+        {
+          "path": "/big5.html",
+          "encoding": "big5",
+          "codec": "big5",
+          "charset_label": "big5",
+          "bom": false,
+          "title": "big5",
+          "marker": "繁體中文測試",
+          "marker_hex": "c163c5e9a4a4a4e5b4fab8d5",
+          "sha256": "e539c77bda9996c2b505f81992753358a445dbf59f817d24e7eee5fe47bcf2af"
+        },
+        {
+          "path": "/euc-kr.html",
+          "encoding": "euc-kr",
+          "codec": "euc_kr",
+          "charset_label": "euc-kr",
+          "bom": false,
+          "title": "euc-kr",
+          "marker": "한국어 테스트",
+          "marker_hex": "c7d1b1b9beee20c5d7bdbac6ae",
+          "sha256": "075f9e2cb6cd3f94921c15bd180cc3ef8664f9ad430695c004f2201e53a70b81"
+        }
+      ],
+      "raw_vectors": [
+        {
+          "encoding": "utf-8",
+          "text": "UTF-8: Привет, мир! 世界 café",
+          "bytes_hex": "5554462d383a20d09fd180d0b8d0b2d0b5d1822c20d0bcd0b8d1802120e4b896e7958c20636166c3a9"
+        },
+        {
+          "encoding": "utf-8",
+          "text": "BOM: Привет, 世界",
+          "bytes_hex": "424f4d3a20d09fd180d0b8d0b2d0b5d1822c20e4b896e7958c"
+        },
+        {
+          "encoding": "utf-16le",
+          "text": "UTF-16LE: Привет, 世界",
+          "bytes_hex": "5500540046002d00310036004c0045003a0020001f04400438043204350442042c002000164e4c75"
+        },
+        {
+          "encoding": "utf-16be",
+          "text": "UTF-16BE: Привет, 世界",
+          "bytes_hex": "005500540046002d0031003600420045003a0020041f04400438043204350442002c00204e16754c"
+        },
+        {
+          "encoding": "windows-1250",
+          "text": "Příliš žluťoučký kůň úpěl ďábelské ódy",
+          "bytes_hex": "50f8ed6c699a209e6c759d6f75e86bfd206bf9f220fa70ec6c20efe162656c736be920f36479"
+        },
+        {
+          "encoding": "windows-1251",
+          "text": "Съешь ещё этих мягких французских булок",
+          "bytes_hex": "d1fae5f8fc20e5f9b820fdf2e8f520ecffe3eae8f520f4f0e0edf6f3e7f1eae8f520e1f3ebeeea"
+        },
+        {
+          "encoding": "windows-1252",
+          "text": "Café crème, naïve façade, €10",
+          "bytes_hex": "436166e9206372e86d652c206e61ef7665206661e76164652c20803130"
+        },
+        {
+          "encoding": "windows-1252",
+          "text": "€ ‚ ƒ „ … † ‡ ˆ ‰ Š ‹ Œ Ž ‘ ’ “ ” • – — ˜ ™ š › œ ž Ÿ",
+          "bytes_hex": "8020822083208420852086208720882089208a208b208c208e209120922093209420952096209720982099209a209b209c209e209f"
+        },
+        {
+          "encoding": "windows-1253",
+          "text": "Καλημέρα κόσμε",
+          "bytes_hex": "cae1ebe7ecddf1e120eafcf3ece5"
+        },
+        {
+          "encoding": "windows-1254",
+          "text": "Türkçe şğüıöçİ",
+          "bytes_hex": "54fc726be76520fef0fcfdf6e7dd"
+        },
+        {
+          "encoding": "windows-1255",
+          "text": "שלום עולם",
+          "bytes_hex": "f9ece5ed20f2e5eced"
+        },
+        {
+          "encoding": "windows-1256",
+          "text": "مرحبا بالعالم",
+          "bytes_hex": "e3d1cdc8c720c8c7e1dac7e1e3"
+        },
+        {
+          "encoding": "windows-1257",
+          "text": "Latviešu valoda: ā, č, ē, ģ, ī, ķ, ļ, ņ, š, ū, ž",
+          "bytes_hex": "4c6174766965f0752076616c6f64613a20e22c20e82c20e72c20ec2c20ee2c20ed2c20ef2c20f22c20f02c20fb2c20fe"
+        },
+        {
+          "encoding": "windows-1258",
+          "text": "Xin chào",
+          "bytes_hex": "58696e206368e06f"
+        },
+        {
+          "encoding": "koi8-r",
+          "text": "Привет, мир!",
+          "bytes_hex": "f0d2c9d7c5d42c20cdc9d221"
+        },
+        {
+          "encoding": "koi8-u",
+          "text": "Привіт, світ! Їжак",
+          "bytes_hex": "f0d2c9d7a6d42c20d3d7a6d42120b7d6c1cb"
+        },
+        {
+          "encoding": "ibm866",
+          "text": "Проверка кодировки",
+          "bytes_hex": "8fe0aea2a5e0aaa020aaaea4a8e0aea2aaa8"
+        },
+        {
+          "encoding": "iso-8859-1",
+          "text": "Café naïve résumé ©",
+          "bytes_hex": "436166e9206e61ef76652072e973756de920a9"
+        },
+        {
+          "encoding": "iso-8859-5",
+          "text": "Привет, мир!",
+          "bytes_hex": "bfe0d8d2d5e22c20dcd8e021"
+        },
+        {
+          "encoding": "shift_jis",
+          "text": "日本語のテキスト、こんにちは世界",
+          "bytes_hex": "93fa967b8cea82cc8365834c83588367814182b182f182c982bf82cd90a28a45"
+        },
+        {
+          "encoding": "gb18030",
+          "text": "中文测试，你好世界",
+          "bytes_hex": "d6d0cec4b2e2cad4a3acc4e3bac3cac0bde7"
+        },
+        {
+          "encoding": "big5",
+          "text": "繁體中文測試",
+          "bytes_hex": "c163c5e9a4a4a4e5b4fab8d5"
+        },
+        {
+          "encoding": "euc-kr",
+          "text": "한국어 테스트",
+          "bytes_hex": "c7d1b1b9beee20c5d7bdbac6ae"
+        }
+      ],
+      "suggested_manual": {
+        "document": null,
+        "navigation": "utf-8"
+      },
+      "auto_expected": {
+        "document": "per-page declaration or BOM",
+        "navigation": "utf-8",
+        "note": "Each page declares its encoding or carries a BOM; verify the effective encoding and marker text per encoding_pages[]."
+      }
+    },
+    {
+      "id": "tolerant-sitemap",
+      "file": "tolerant-sitemap.chm",
+      "size": 37304,
+      "sha256": "bb77b93e7153811d3725a01d1ff789eb9a756518a23a9b5d4c1fb37f3f234834",
+      "purpose": "Extra: tolerant HTML Help sitemap syntax. HHC/HHK mix tag case, omit </li> and some </object> closing tags, nest lists, repeat titles and give one keyword two targets.",
+      "acceptance": [
+        "ENC-05"
+      ],
+      "valid": true,
+      "locale": 1033,
+      "locale_hex": "0x0409",
+      "title": "Chim tolerant sitemap fixture",
+      "default_topic": "first.html",
+      "page_encoding": "utf-8",
+      "navigation": {
+        "toc_file": "toc.hhc",
+        "index_file": "index.hhk",
+        "encoding": "utf-8",
+        "charset_declared": true,
+        "binary": false,
+        "style": "tolerant text sitemap HTML (mixed case, omitted closing tags)"
+      },
+      "tree": [
+        {
+          "label": "Group one",
+          "target": null,
+          "children": [
+            {
+              "label": "First page",
+              "target": "/first.html",
+              "children": []
+            },
+            {
+              "label": "Same title",
+              "target": "/first.html",
+              "children": []
+            },
+            {
+              "label": "Nested child",
+              "target": "/second.html",
+              "children": []
+            }
+          ]
+        },
+        {
+          "label": "Group two",
+          "target": null,
+          "children": [
+            {
+              "label": "Third page",
+              "target": "/third.html",
+              "children": []
+            },
+            {
+              "label": "Same title",
+              "target": "/second.html",
+              "children": []
+            }
+          ]
+        }
+      ],
+      "keywords": [
+        {
+          "label": "alpha",
+          "targets": [
+            "/first.html",
+            "/third.html"
+          ]
+        },
+        {
+          "label": "beta",
+          "targets": [
+            "/second.html"
+          ]
+        },
+        {
+          "label": "gamma",
+          "targets": [
+            "/first.html"
+          ]
+        },
+        {
+          "label": "same title",
+          "targets": [
+            "/second.html"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "path": "/first.html",
+          "title": "First page",
+          "encoding": "utf-8",
+          "sha256": "b6dcceb331be82a109a3475a01c869846e5caf5183f8a07ad700951a42509b50"
+        },
+        {
+          "path": "/second.html",
+          "title": "Second page",
+          "encoding": "utf-8",
+          "sha256": "bb9a4ac4dfe9bf618b8402289d4647b81ea8005120da8623368d562f12d4f102"
+        },
+        {
+          "path": "/third.html",
+          "title": "Third page",
+          "encoding": "utf-8",
+          "sha256": "f8f8c952698224334fb7159847055184008d076c2353286ca2c0cd1d510124a8"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "663d108374327d9b38bb359c37554fe49dcc9f5dbc74646688681d788caa6f83"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4284,
+          "sha256": "1a5fdb4ab6ef8234c9a31bef340d5cc87ea163fcbb0eee4d0cef0e08af71e664"
+        },
+        {
+          "path": "/first.html",
+          "kind": "normal",
+          "size": 162,
+          "sha256": "b6dcceb331be82a109a3475a01c869846e5caf5183f8a07ad700951a42509b50"
+        },
+        {
+          "path": "/index.hhk",
+          "kind": "normal",
+          "size": 697,
+          "sha256": "187e6d4c35f318d2f3fc2802de22da0a97c2a21fa4a0ce43bfd6f224a454a5af"
+        },
+        {
+          "path": "/second.html",
+          "kind": "normal",
+          "size": 165,
+          "sha256": "bb9a4ac4dfe9bf618b8402289d4647b81ea8005120da8623368d562f12d4f102"
+        },
+        {
+          "path": "/third.html",
+          "kind": "normal",
+          "size": 162,
+          "sha256": "f8f8c952698224334fb7159847055184008d076c2353286ca2c0cd1d510124a8"
+        },
+        {
+          "path": "/toc.hhc",
+          "kind": "normal",
+          "size": 974,
+          "sha256": "2474c6f843268a7da79c481c316f9050369d382ca7ab769118c47ebc827bd6ae"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "This is an additional fixture beyond the assigned minimum; it isolates parser tolerance from encoding checks.",
+        "Counts: TOC 2 groups + 5 linked leaves; HHK 4 keyword objects with 5 Local params."
+      ],
+      "tolerant_markup": true,
+      "markup_variations": [
+        "lowercase <li>/<ul>/<object> on every other item",
+        "uppercase <LI>/<UL>/<OBJECT> on the remaining items",
+        "no </li> closing tags",
+        "some </object> closing tags omitted (items 1 and 4 of 0-based source order)",
+        "nested UL inside a group entry",
+        "duplicate titles with different targets",
+        "keyword alpha has two Local params in one OBJECT"
+      ],
+      "suggested_manual": {
+        "document": "utf-8",
+        "navigation": "utf-8"
+      },
+      "auto_expected": {
+        "document": "utf-8",
+        "navigation": "utf-8"
+      }
+    }
+  ],
+  "malformed": [
+    {
+      "id": "corrupt-not-chm",
+      "file": "corrupt-not-chm.chm",
+      "kind": "not-a-chm",
+      "size": 1536,
+      "sha256": "f1906c312352cd04ab179865acb059e95f1e0175928b4011f0327a2fcebb75b0",
+      "expected": "Rejected as not a CHM/ITSF archive; app reports an error and remains usable."
+    },
+    {
+      "id": "empty",
+      "file": "empty.chm",
+      "kind": "empty-file",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected": "Rejected as not a CHM archive; app reports an error and remains usable."
+    },
+    {
+      "id": "truncated",
+      "file": "truncated.chm",
+      "kind": "truncated",
+      "derived_from": "mixed-utf8-pages-cp1251-nav.chm",
+      "truncated_length": 4096,
+      "source_size": 37304,
+      "size": 4096,
+      "sha256": "45bf94024195741660f8c35cf97c6b722f9e40a2a9bcf0c8c09dfa222c8acd58",
+      "expected": "ITSF/ITSP headers are present but the PMGL directory block ends before its data: CHMLib can open the handle but cannot enumerate or extract; the app must show an error (or an empty/incomplete book) without crashing or blocking another file."
+    }
+  ]
+}

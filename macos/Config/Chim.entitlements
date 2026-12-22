@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-only</key>
+	<true/>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<!-- WebKit's out-of-process content and GPU services require this even for
+	     local custom-scheme content. Chim itself only loads chim:// members;
+	     remote loads are blocked by WKContentRuleList, CSP, JavaScript being
+	     disabled and the navigation policy. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+</dict>
+</plist>

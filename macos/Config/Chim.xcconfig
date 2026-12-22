@@ -1,0 +1,27 @@
+// Shared project settings for Chim. Target-specific settings live in the
+// Xcode project; release overrides (VERSION, BUNDLE_ID, DEVELOPMENT_TEAM) are
+// passed by the Makefile on the xcodebuild command line.
+
+MACOSX_DEPLOYMENT_TARGET = 14.0
+SDKROOT = macosx
+
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+SWIFT_COMPILATION_MODE = wholemodule
+SWIFT_OPTIMIZATION_LEVEL = -O
+
+GCC_C_LANGUAGE_STANDARD = gnu17
+CLANG_ENABLE_MODULES = YES
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+CHIM_BUNDLE_ID = com.nikitaparfenovich.Chim
+
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+ENABLE_HARDENED_RUNTIME = YES
+
+ONLY_ACTIVE_ARCH = NO
+DEAD_CODE_STRIPPING = YES
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+ENABLE_USER_SCRIPT_SANDBOXING = YES

@@ -1,0 +1,63 @@
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# Make, Xcode, SwiftPM and packaging
+/build/
+DerivedData/
+.build/
+.swiftbuild/
+.swiftpm/configuration/registries.json
+.swiftpm/xcode/package.xcworkspace/xcuserdata/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.app/
+*.dmg
+*.dSYM/
+*.dSYM.zip
+*.xcarchive/
+*.xcresult/
+*.profraw
+*.profdata
+*.trace/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.local.xcconfig
+Local.xcconfig
+*.p12
+*.p8
+*.pfx
+*.cer
+*.key
+*.pem
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
+
+# External samples and local search databases
+/Tests/Fixtures/Downloaded/
+*.sqlite-wal
+*.sqlite-shm
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Keep shared schemes, project.pbxproj, Package.resolved, licenses
+# and first-party regression fixtures under version control.

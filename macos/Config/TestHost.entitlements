@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Local test host only: no App Sandbox so XCTest can read repository
+     fixtures and temporary directories by absolute path. Release builds use
+     Config/Chim.entitlements instead. -->
+<dict/>
+</plist>
