@@ -117,7 +117,7 @@ if [ "$MODE" = "signed" ]; then
   [ "$SIGNED_ID" = "$BUNDLE_ID" ] || die "codesign Identifier '${SIGNED_ID:-<none>}' does not match bundle identifier '${BUNDLE_ID}'"
 
   # The embedded entitlements must match the Release contract: App Sandbox,
-  # read-only user-selected files, app-scope bookmarks and network.client
+  # user-selected read/write files for explicit attachment saves, app-scope bookmarks and network.client
   # strictly for WebKit's out-of-process XPC (WebContent dies on launch under
   # the sandbox without it, even for local chim:// content).
   require_command python3
@@ -134,7 +134,7 @@ except Exception as exc:
     sys.exit(1)
 required = [
     "com.apple.security.app-sandbox",
-    "com.apple.security.files.user-selected.read-only",
+    "com.apple.security.files.user-selected.read-write",
     "com.apple.security.files.bookmarks.app-scope",
     "com.apple.security.network.client",
 ]
@@ -144,7 +144,7 @@ for key in required:
         sys.exit(1)
 forbidden = [
     "com.apple.security.network.server",
-    "com.apple.security.files.user-selected.read-write",
+    "com.apple.security.files.user-selected.read-only",
     "com.apple.security.cs.allow-jit",
     "com.apple.security.cs.allow-unsigned-executable-memory",
     "com.apple.security.automation.apple-events",

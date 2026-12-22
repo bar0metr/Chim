@@ -164,7 +164,7 @@ ok("Info.plist (final values, .chm Viewer/Alternate document type and imported U
 ent = load_plist(os.path.join(cfg, "Chim.entitlements"))
 required_entitlements = [
     "com.apple.security.app-sandbox",
-    "com.apple.security.files.user-selected.read-only",
+    "com.apple.security.files.user-selected.read-write",
     "com.apple.security.files.bookmarks.app-scope",
     # WebKit's out-of-process WebContent/GPU services inherit the host App
     # Sandbox and cannot complete their XPC handshake without outgoing-network
@@ -179,7 +179,7 @@ for key in required_entitlements:
 allowed_entitlements = set(required_entitlements) | {"com.apple.security.files.bookmarks.document-scope"}
 for key in sorted(ent):
     if key not in allowed_entitlements:
-        fail(f"Chim.entitlements: unexpected entitlement {key!r} (allowed: sandbox, read-only user-selected files, app-scope bookmarks, network.client for WebKit XPC)")
+        fail(f"Chim.entitlements: unexpected entitlement {key!r} (allowed: sandbox, read/write user-selected files for explicit saves, app-scope bookmarks, network.client for WebKit XPC)")
 for forbidden in ("com.apple.security.network.server", "com.apple.security.cs.allow-jit",
                   "com.apple.security.cs.allow-unsigned-executable-memory",
                   "com.apple.security.automation.apple-events"):
@@ -190,7 +190,7 @@ if test_ent.get("com.apple.security.app-sandbox") is True:
     fail("TestHost.entitlements must not enable App Sandbox (tests read repository fixtures by path)")
 if test_ent:
     fail(f"TestHost.entitlements must stay empty for the local test host (found keys: {sorted(test_ent)})")
-ok("Chim.entitlements (sandbox + read-only user-selected files + app-scope bookmarks + network.client strictly for WebKit XPC; offline enforced by scheme handler/JS-off/CSP; no server/JIT/shell)")
+ok("Chim.entitlements (sandbox + read/write user-selected files for explicit saves + app-scope bookmarks + network.client strictly for WebKit XPC; books opened O_RDONLY; offline enforced by scheme handler/JS-off/CSP; no server/JIT/shell)")
 
 # --- pbxproj ----------------------------------------------------------------
 pbx_json = subprocess.check_output(["plutil", "-convert", "json", "-o", "-", os.path.join(root, "macos", "Chim.xcodeproj", "project.pbxproj")])
