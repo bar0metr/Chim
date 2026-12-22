@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <path id="sq" d="M924 512 L924 640.586 C924 722.194 924 762.997 910.111 806.921 C892.656 854.878 854.878 892.656 806.921 910.111 C762.997 924 722.194 924 640.586 924 L383.414 924 C301.806 924 261.003 924 217.079 910.111 C169.122 892.656 131.344 854.878 113.889 806.921 C100 762.997 100 722.194 100 640.586 L100 383.414 C100 301.806 100 261.003 113.889 217.079 C131.344 169.122 169.122 131.344 217.079 113.889 C261.003 100 301.806 100 383.414 100 L640.586 100 C722.194 100 762.997 100 806.921 113.889 C854.878 131.344 892.656 169.122 910.111 217.079 C924 261.003 924 301.806 924 383.414 Z"/>
+  <clipPath id="bodyClip"><use xlink:href="#sq"/></clipPath>
+  <clipPath id="coverClip"><rect x="-196" y="-252" width="392" height="504" rx="28"/></clipPath>
+
+  <linearGradient id="bg" x1="0.12" y1="0" x2="0.88" y2="1">
+    <stop offset="0" stop-color="#2E2721"/>
+    <stop offset="0.5" stop-color="#181310"/>
+    <stop offset="1" stop-color="#0A0807"/>
+  </linearGradient>
+  <radialGradient id="aura" cx="0.5" cy="0.46" r="0.56">
+    <stop offset="0" stop-color="#5FBF9E" stop-opacity="0.34"/>
+    <stop offset="0.55" stop-color="#2A7C66" stop-opacity="0.13"/>
+    <stop offset="1" stop-color="#0D1E19" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="warmHalo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#FFDD9E" stop-opacity="0.3"/>
+    <stop offset="1" stop-color="#FFDD9E" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rimLight" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#FFF4DC" stop-opacity="0.5"/>
+    <stop offset="0.35" stop-color="#F6E2BC" stop-opacity="0.12"/>
+    <stop offset="0.65" stop-color="#0B0A07" stop-opacity="0.1"/>
+    <stop offset="1" stop-color="#060504" stop-opacity="0.55"/>
+  </linearGradient>
+
+  <linearGradient id="cloth" x1="0.05" y1="0" x2="0.95" y2="1">
+    <stop offset="0" stop-color="#379B7B"/>
+    <stop offset="0.32" stop-color="#1E755C"/>
+    <stop offset="0.7" stop-color="#125443"/>
+    <stop offset="1" stop-color="#0A362B"/>
+  </linearGradient>
+  <radialGradient id="clothHi" cx="0.28" cy="0.16" r="0.7">
+    <stop offset="0" stop-color="#B8F5DC" stop-opacity="0.42"/>
+    <stop offset="0.5" stop-color="#6ED7B4" stop-opacity="0.1"/>
+    <stop offset="1" stop-color="#0A362B" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#062B22"/>
+    <stop offset="0.45" stop-color="#1A6B55"/>
+    <stop offset="0.75" stop-color="#0D4638"/>
+    <stop offset="1" stop-color="#082E25"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#FFF6CE"/>
+    <stop offset="0.25" stop-color="#FFD97F"/>
+    <stop offset="0.5" stop-color="#EAB04C"/>
+    <stop offset="0.78" stop-color="#B27A2C"/>
+    <stop offset="1" stop-color="#F0C56C"/>
+  </linearGradient>
+  <linearGradient id="goldBtn" x1="0" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#FFF1B8"/>
+    <stop offset="0.4" stop-color="#F0BF5F"/>
+    <stop offset="0.8" stop-color="#B57625"/>
+    <stop offset="1" stop-color="#8B5518"/>
+  </linearGradient>
+  <linearGradient id="pages" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFDF2"/>
+    <stop offset="0.5" stop-color="#F7E8C8"/>
+    <stop offset="1" stop-color="#DCC193"/>
+  </linearGradient>
+  <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0.6">
+    <stop offset="0" stop-color="#FFD27C"/>
+    <stop offset="0.35" stop-color="#FFAE57"/>
+    <stop offset="0.75" stop-color="#F18438"/>
+    <stop offset="1" stop-color="#C65620"/>
+  </linearGradient>
+
+  <filter id="blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="blur24" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="31" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0"/>
+  </filter>
+  <filter id="clothWeave" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.55 0.08" numOctaves="1" seed="5" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0"/>
+  </filter>
+</defs>
+
+<use xlink:href="#sq" transform="translate(0 18)" fill="#050403" opacity="0.5" filter="url(#blur24)"/>
+
+<g clip-path="url(#bodyClip)">
+  <rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" fill="url(#aura)"/>
+  <ellipse cx="512" cy="500" rx="300" ry="310" fill="url(#warmHalo)" opacity="0.55"/>
+
+  <!-- faint orbit rings -->
+  <g fill="none" stroke="#FFE9BE" opacity="0.10">
+    <circle cx="512" cy="512" r="345" stroke-width="3"/>
+    <circle cx="512" cy="512" r="392" stroke-width="2"/>
+  </g>
+
+  <g transform="translate(498 492) rotate(-7)">
+    <!-- ground shadow -->
+    <ellipse cx="16" cy="268" rx="242" ry="36" fill="#030201" opacity="0.7" filter="url(#blur24)"/>
+
+    <!-- page block: layered sheets -->
+    <g>
+      <rect x="-192" y="-248" width="424" height="524" rx="30" fill="#F4E3BF" transform="translate(36 24)"/>
+      <rect x="-192" y="-248" width="420" height="522" rx="30" fill="#E7D1A8" transform="translate(30 20)"/>
+      <rect x="-192" y="-248" width="416" height="520" rx="30" fill="#FBF0D6" transform="translate(24 16)"/>
+      <rect x="-192" y="-248" width="412" height="518" rx="30" fill="#EAD5AD" transform="translate(18 12)"/>
+      <rect x="-192" y="-248" width="408" height="516" rx="30" fill="url(#pages)" transform="translate(12 8)"/>
+      <rect x="-192" y="-248" width="404" height="514" rx="30" fill="#F6E6C4" transform="translate(6 4)"/>
+      <!-- page edge lines -->
+      <g fill="none" stroke="#B69662" stroke-opacity="0.36" stroke-width="2.5">
+        <path d="M 214 -220 V 250 Q 214 256 208 256"/>
+        <path d="M 222 -214 V 254 Q 222 260 216 260"/>
+        <path d="M 230 -208 V 258 Q 230 264 224 264"/>
+      </g>
+    </g>
+
+    <!-- ribbon bookmark -->
+    <g>
+      <path d="M 78 252 L 88 252 C 96 286 78 318 94 354 C 98 364 104 372 108 380 L 62 380 C 64 370 66 360 66 350 C 66 316 74 288 70 252 Z" fill="url(#ribbon)" transform="translate(8 10)" opacity="0.5" filter="url(#blur8)"/>
+      <path d="M 72 246 L 94 246 C 100 284 80 318 96 354 C 100 364 106 372 110 382 L 60 382 C 63 370 66 358 66 348 C 66 314 76 284 72 246 Z" fill="url(#ribbon)"/>
+      <path d="M 80 250 C 84 284 72 318 74 350" fill="none" stroke="#FFE2B0" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+      <path d="M 88 250 C 94 284 78 320 92 352 C 96 362 100 370 104 378" fill="none" stroke="#9E3C14" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+      <path d="M 71 252 H 92" stroke="#5C1F0A" stroke-width="5" opacity="0.35"/>
+    </g>
+
+    <!-- spine (behind cover on left) -->
+    <rect x="-208" y="-254" width="46" height="508" rx="20" fill="url(#spine)"/>
+    <g fill="url(#goldBtn)">
+      <rect x="-208" y="-186" width="42" height="15" rx="6"/>
+      <rect x="-208" y="-58" width="42" height="15" rx="6"/>
+      <rect x="-208" y="70" width="42" height="15" rx="6"/>
+      <rect x="-208" y="182" width="42" height="15" rx="6"/>
+    </g>
+
+    <!-- cover -->
+    <rect x="-196" y="-252" width="392" height="504" rx="28" fill="url(#cloth)"/>
+    <g clip-path="url(#coverClip)">
+      <rect x="-196" y="-252" width="392" height="504" fill="url(#clothHi)"/>
+      <rect x="-196" y="-252" width="392" height="504" filter="url(#clothWeave)" opacity="0.16" style="mix-blend-mode:soft-light"/>
+      <!-- hinge groove -->
+      <path d="M -172 -250 V 250" stroke="#062A21" stroke-opacity="0.55" stroke-width="7"/>
+      <path d="M -166 -250 V 250" stroke="#8DE3C4" stroke-opacity="0.3" stroke-width="3"/>
+      <!-- light sweep -->
+      <path d="M -190 -160 C -150 -220 -60 -252 40 -252" fill="none" stroke="#C4F8E4" stroke-width="22" opacity="0.18" filter="url(#blur14)"/>
+      <rect x="-196" y="-252" width="392" height="504" fill="none" stroke="#041B15" stroke-opacity="0.5" stroke-width="10" filter="url(#blur4)"/>
+    </g>
+    <rect x="-196" y="-252" width="392" height="504" rx="28" fill="none" stroke="#8FE7C8" stroke-opacity="0.45" stroke-width="3"/>
+
+    <!-- gold foil tooling -->
+    <g>
+      <rect x="-158" y="-214" width="316" height="428" rx="16" fill="none" stroke="#3E2410" stroke-opacity="0.5" stroke-width="7" transform="translate(1.5 3)" filter="url(#blur4)"/>
+      <rect x="-158" y="-214" width="316" height="428" rx="16" fill="none" stroke="url(#gold)" stroke-width="6"/>
+      <rect x="-146" y="-202" width="292" height="404" rx="9" fill="none" stroke="url(#gold)" stroke-width="2" opacity="0.7"/>
+      <!-- corner diamonds -->
+      <g fill="url(#gold)">
+        <path d="M -158 -196 l 9 9 l -9 9 l -9 -9 Z" transform="translate(0 0)"/>
+        <path d="M 158 -196 l 9 9 l -9 9 l -9 -9 Z" transform="translate(0 0)"/>
+        <path d="M -158 196 l 9 9 l -9 9 l -9 -9 Z" transform="translate(0 0)"/>
+        <path d="M 158 196 l 9 9 l -9 9 l -9 -9 Z" transform="translate(0 0)"/>
+      </g>
+
+      <!-- foil question mark -->
+      <g transform="translate(0 2)">
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.5 4)" opacity="0.5" filter="url(#blur4)">
+          <path d="M -60 -86 C -60 -130 -32 -152 4 -152 C 48 -152 80 -124 80 -82 C 80 -46 60 -24 32 -4 C 12 10 4 26 4 56" stroke="#2A1809" stroke-width="38"/>
+          <circle cx="4" cy="118" r="23" fill="#2A1809" stroke="none"/>
+        </g>
+        <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M -60 -86 C -60 -130 -32 -152 4 -152 C 48 -152 80 -124 80 -82 C 80 -46 60 -24 32 -4 C 12 10 4 26 4 56" stroke-width="38"/>
+        </g>
+        <circle cx="4" cy="118" r="23" fill="url(#gold)"/>
+        <!-- foil speculars -->
+        <path d="M -64 -112 C -54 -136 -28 -150 2 -152" fill="none" stroke="#FFFCE3" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+        <path d="M 60 -122 C 74 -106 79 -88 78 -72" fill="none" stroke="#FFF4C2" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+        <path d="M 36 -20 C 20 -4 12 12 8 32" fill="none" stroke="#FFF0B8" stroke-width="8" stroke-linecap="round" opacity="0.6"/>
+        <ellipse cx="6" cy="118" rx="43" ry="22" fill="none" stroke="#FFE9A8" stroke-width="5" opacity="0.45"/>
+        <circle cx="-5" cy="109" r="8" fill="#FFFCE3" opacity="0.85"/>
+      </g>
+    </g>
+
+    <!-- ribbon over cover (drawn last, starts at bottom area of emblem? no) -->
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#FFF2C4">
+    <path d="M 790 268 C 793 280 798 285 810 288 C 798 291 793 296 790 308 C 787 296 782 291 770 288 C 782 285 787 280 790 268 Z" opacity="0.85"/>
+    <path d="M 236 258 C 238 265 241 268 248 270 C 241 272 238 275 236 282 C 234 275 231 272 224 270 C 231 268 234 265 236 258 Z" opacity="0.5"/>
+  </g>
+
+  <rect x="100" y="100" width="824" height="824" filter="url(#grain)" opacity="0.16" style="mix-blend-mode:soft-light"/>
+  <use xlink:href="#sq" fill="none" stroke="url(#rimLight)" stroke-width="6"/>
+  <use xlink:href="#sq" fill="none" stroke="#050403" stroke-width="16" opacity="0.24" filter="url(#blur8)"/>
+</g>
+<use xlink:href="#sq" fill="none" stroke="url(#rimLight)" stroke-width="3"/>
+</svg>

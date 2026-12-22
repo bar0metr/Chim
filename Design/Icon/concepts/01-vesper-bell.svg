@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <path id="sq" d="M924 512 L924 640.586 C924 722.194 924 762.997 910.111 806.921 C892.656 854.878 854.878 892.656 806.921 910.111 C762.997 924 722.194 924 640.586 924 L383.414 924 C301.806 924 261.003 924 217.079 910.111 C169.122 892.656 131.344 854.878 113.889 806.921 C100 762.997 100 722.194 100 640.586 L100 383.414 C100 301.806 100 261.003 113.889 217.079 C131.344 169.122 169.122 131.344 217.079 113.889 C261.003 100 301.806 100 383.414 100 L640.586 100 C722.194 100 762.997 100 806.921 113.889 C854.878 131.344 892.656 169.122 910.111 217.079 C924 261.003 924 301.806 924 383.414 Z"/>
+  <clipPath id="bodyClip"><use xlink:href="#sq"/></clipPath>
+  <clipPath id="bellClip"><path d="M512 300 C548 300 572 318 580 360 C596 448 646 540 706 608 C736 642 772 660 792 678 C808 692 806 714 780 724 C700 752 608 762 512 762 C416 762 324 752 244 724 C218 714 216 692 232 678 C252 660 288 642 318 608 C378 540 428 448 444 360 C452 318 476 300 512 300 Z"/></clipPath>
+
+  <linearGradient id="bg" x1="0.12" y1="0" x2="0.88" y2="1">
+    <stop offset="0" stop-color="#1B6670"/>
+    <stop offset="0.45" stop-color="#0C3B48"/>
+    <stop offset="1" stop-color="#041821"/>
+  </linearGradient>
+  <radialGradient id="aura" cx="0.5" cy="0.47" r="0.54">
+    <stop offset="0" stop-color="#8CE3D0" stop-opacity="0.42"/>
+    <stop offset="0.5" stop-color="#2E9A97" stop-opacity="0.16"/>
+    <stop offset="1" stop-color="#0A2A35" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="warmHalo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#FFE3A6" stop-opacity="0.30"/>
+    <stop offset="0.6" stop-color="#FFD27A" stop-opacity="0.08"/>
+    <stop offset="1" stop-color="#FFD27A" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rimLight" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#E8FFF8" stop-opacity="0.55"/>
+    <stop offset="0.35" stop-color="#BFF2E6" stop-opacity="0.12"/>
+    <stop offset="0.65" stop-color="#03151D" stop-opacity="0.1"/>
+    <stop offset="1" stop-color="#020D13" stop-opacity="0.55"/>
+  </linearGradient>
+
+  <linearGradient id="bell" x1="0.06" y1="0.08" x2="0.94" y2="0.9">
+    <stop offset="0" stop-color="#FFFEF8"/>
+    <stop offset="0.22" stop-color="#FBF2DE"/>
+    <stop offset="0.48" stop-color="#F1DFC0"/>
+    <stop offset="0.74" stop-color="#D8BD99"/>
+    <stop offset="1" stop-color="#A88465"/>
+  </linearGradient>
+  <radialGradient id="bellHi" cx="0.34" cy="0.24" r="0.62">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.72"/>
+    <stop offset="0.55" stop-color="#FFF7E4" stop-opacity="0.16"/>
+    <stop offset="1" stop-color="#FFF7E4" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bellShadeR" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0.35" stop-color="#6B4326" stop-opacity="0"/>
+    <stop offset="0.8" stop-color="#6B4326" stop-opacity="0.30"/>
+    <stop offset="1" stop-color="#4A2A14" stop-opacity="0.55"/>
+  </linearGradient>
+  <linearGradient id="bellShadeB" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0.55" stop-color="#4A2A14" stop-opacity="0"/>
+    <stop offset="1" stop-color="#3F2210" stop-opacity="0.5"/>
+  </linearGradient>
+  <linearGradient id="mouth" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7C4F2E"/>
+    <stop offset="0.45" stop-color="#3A2112"/>
+    <stop offset="1" stop-color="#1B0D06"/>
+  </linearGradient>
+  <linearGradient id="lip" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#FFF9EA" stop-opacity="0.9"/>
+    <stop offset="0.4" stop-color="#FFE9C2" stop-opacity="0.55"/>
+    <stop offset="0.75" stop-color="#B8875F" stop-opacity="0.3"/>
+    <stop offset="1" stop-color="#F6D7A8" stop-opacity="0.5"/>
+  </linearGradient>
+
+  <linearGradient id="gold" x1="0" y1="0" x2="0.95" y2="1">
+    <stop offset="0" stop-color="#FFF1BE"/>
+    <stop offset="0.28" stop-color="#F7C665"/>
+    <stop offset="0.58" stop-color="#E09A35"/>
+    <stop offset="0.82" stop-color="#B06F20"/>
+    <stop offset="1" stop-color="#E9B45B"/>
+  </linearGradient>
+  <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFF6D5"/>
+    <stop offset="0.4" stop-color="#F4C162"/>
+    <stop offset="0.75" stop-color="#B8782A"/>
+    <stop offset="1" stop-color="#8A5218"/>
+  </linearGradient>
+  <radialGradient id="clapper" cx="0.35" cy="0.3" r="0.75">
+    <stop offset="0" stop-color="#FFF8D8"/>
+    <stop offset="0.3" stop-color="#FFD57C"/>
+    <stop offset="0.65" stop-color="#E79B30"/>
+    <stop offset="1" stop-color="#8E4E12"/>
+  </radialGradient>
+  <linearGradient id="arcGold" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#FFE2A6" stop-opacity="0"/>
+    <stop offset="0.3" stop-color="#FFE2A6" stop-opacity="0.75"/>
+    <stop offset="0.7" stop-color="#FFE2A6" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#FFE2A6" stop-opacity="0"/>
+  </linearGradient>
+
+  <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="blur24" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+  <filter id="blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0"/>
+  </filter>
+</defs>
+
+<!-- drop shadow on transparent canvas -->
+<use xlink:href="#sq" transform="translate(0 18)" fill="#01121A" opacity="0.42" filter="url(#blur24)"/>
+
+<g clip-path="url(#bodyClip)">
+  <rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" fill="url(#aura)"/>
+  <ellipse cx="512" cy="505" rx="330" ry="330" fill="url(#warmHalo)"/>
+
+  <!-- chime arcs -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M286.5 278 A240 240 0 0 1 737.5 278" stroke="url(#arcGold)" stroke-width="8" opacity="0.26"/>
+    <path d="M329 293 A195 195 0 0 1 695 293" stroke="url(#arcGold)" stroke-width="9" opacity="0.42"/>
+    <path d="M371 309 A150 150 0 0 1 653 309" stroke="url(#arcGold)" stroke-width="10" opacity="0.62"/>
+  </g>
+
+  <!-- soft ground shadow of bell -->
+  <ellipse cx="520" cy="772" rx="250" ry="30" fill="#010E15" opacity="0.55" filter="url(#blur14)"/>
+  <!-- cast shadow offset -->
+  <use xlink:href="#bellShape" fill="#011018" opacity="0.5" transform="translate(16 26)" filter="url(#blur24)"/>
+
+  <!-- clapper -->
+  <circle cx="512" cy="744" r="34" fill="url(#clapper)"/>
+  <ellipse cx="500" cy="730" rx="11" ry="7" fill="#FFFBE6" opacity="0.8" transform="rotate(-28 500 730)"/>
+
+  <!-- handle ring -->
+  <circle cx="512" cy="262" r="42" fill="none" stroke="url(#goldRim)" stroke-width="23"/>
+  <path d="M 481 239 A 42 42 0 0 1 528 224" fill="none" stroke="#FFF9DC" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+  <path d="M 545 294 A 42 42 0 0 1 505 304" fill="none" stroke="#8E5A1C" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- bell body -->
+  <path id="bellShape" d="M512 300 C548 300 572 318 580 360 C596 448 646 540 706 608 C736 642 772 660 792 678 C808 692 806 714 780 724 C700 752 608 762 512 762 C416 762 324 752 244 724 C218 714 216 692 232 678 C252 660 288 642 318 608 C378 540 428 448 444 360 C452 318 476 300 512 300 Z" fill="url(#bell)"/>
+  <g clip-path="url(#bellClip)">
+    <rect x="200" y="290" width="624" height="500" fill="url(#bellShadeR)"/>
+    <rect x="200" y="290" width="624" height="500" fill="url(#bellShadeB)"/>
+    <rect x="200" y="290" width="624" height="500" fill="url(#bellHi)"/>
+
+    <!-- mouth -->
+    <ellipse cx="512" cy="742" rx="290" ry="40" fill="url(#mouth)"/>
+    <!-- lip highlight -->
+    <path d="M 242 712 C 322 744 420 756 512 756 C 604 756 702 744 782 712" fill="none" stroke="url(#lip)" stroke-width="7" stroke-linecap="round"/>
+    <!-- inner rim light above mouth -->
+    <path d="M 270 722 C 350 702 430 696 512 696 C 594 696 674 702 754 722" fill="none" stroke="#FFF3D8" stroke-width="3" opacity="0.28" filter="url(#blur4)"/>
+
+    <!-- embossed open book emblem -->
+    <g transform="translate(0 6)">
+      <g fill="#5A3418" opacity="0.55" transform="translate(0 4)" filter="url(#blur4)">
+        <path d="M512 566 C 482 538 446 524 400 526 L 400 606 C 446 604 482 616 512 646 Z"/>
+        <path d="M512 566 C 542 538 578 524 624 526 L 624 606 C 578 604 542 616 512 646 Z"/>
+      </g>
+      <path d="M512 562 C 482 534 446 520 400 522 L 400 600 C 446 598 482 610 512 640 Z" fill="url(#gold)"/>
+      <path d="M512 562 C 542 534 578 520 624 522 L 624 600 C 578 598 542 610 512 640 Z" fill="url(#gold)"/>
+      <path d="M512 562 L 512 640" stroke="#9B5F1E" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+      <path d="M 424 547 C 448 544 474 550 496 562" stroke="#FFF2C6" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>
+      <path d="M 600 547 C 576 544 550 550 528 562" stroke="#FFF2C6" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.45"/>
+      <path d="M 424 574 C 448 572 474 578 496 590" stroke="#9B5F1E" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.55"/>
+      <path d="M 600 574 C 576 572 550 578 528 590" stroke="#9B5F1E" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.55"/>
+    </g>
+
+    <!-- specular streaks -->
+    <path d="M 470 326 C 448 372 436 430 398 500" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" opacity="0.55" filter="url(#blur8)"/>
+    <path d="M 678 612 C 700 634 730 654 760 672" fill="none" stroke="#FFF1D2" stroke-width="9" stroke-linecap="round" opacity="0.42" filter="url(#blur4)"/>
+    <!-- left rim bounce -->
+    <path d="M 300 650 C 330 672 360 692 384 716" fill="none" stroke="#FFFBEF" stroke-width="10" stroke-linecap="round" opacity="0.5" filter="url(#blur8)"/>
+  </g>
+
+  <!-- crown collar -->
+  <rect x="470" y="292" width="84" height="26" rx="13" fill="url(#goldRim)"/>
+  <rect x="478" y="297" width="68" height="6" rx="3" fill="#FFF7D9" opacity="0.75"/>
+
+  <!-- sparkles -->
+  <g fill="#FFF2C4">
+    <path d="M742 300 C 745 312 750 317 762 320 C 750 323 745 328 742 340 C 739 328 734 323 722 320 C 734 317 739 312 742 300 Z" opacity="0.9"/>
+    <path d="M 276 352 C 278 359 281 362 288 364 C 281 366 278 369 276 376 C 274 369 271 366 264 364 C 271 362 274 359 276 352 Z" opacity="0.65"/>
+  </g>
+
+  <!-- grain -->
+  <rect x="100" y="100" width="824" height="824" filter="url(#grain)" opacity="0.16" style="mix-blend-mode:soft-light"/>
+  <!-- inner edge shading -->
+  <use xlink:href="#sq" fill="none" stroke="url(#rimLight)" stroke-width="6"/>
+  <use xlink:href="#sq" fill="none" stroke="#01151E" stroke-width="16" opacity="0.24" filter="url(#blur8)"/>
+</g>
+<!-- crisp rim -->
+<use xlink:href="#sq" fill="none" stroke="url(#rimLight)" stroke-width="3"/>
+</svg>
