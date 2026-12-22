@@ -21,6 +21,7 @@ The shipped app uses SwiftUI, AppKit and WebKit. It has no runtime package depen
 - Independent Automatic handling for documents and navigation. Manual choices persist per file and content revision, and Reset Encoding returns to the original bytes.
 - Recovery of legacy HTML Help entity labels such as `&Icirc;&aacute;&ccedil;&icirc;&eth;` without changing genuine accents, URLs or article bodies.
 - Book-wide background search with progress and cancellation, plus in-page find with previous and next matches.
+- Binary attachments open through a native save panel from a link click or the context menu. Chim writes the original bytes untouched and never opens or executes saved files.
 - History, fragments, remembered scroll positions, expansion state and per-window zoom.
 - Complete English and Russian interfaces. English is the default on a clean launch, and switching language updates open windows without a restart.
 - A native Settings window with General, Reading and About tabs. About shows the bundled app icon, version, author, project and contact links, and the offline license notices.
