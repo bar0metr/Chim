@@ -44,15 +44,15 @@ Test suites in the canonical run: AppState 21, Archive 13, CHIM MIME 3, Scheme H
 
 ## Signed and unsigned artifacts
 
-Filled by the final release build verification. See the delivery report for exact timestamps and digests.
+All artifacts were rebuilt after the final source freeze and after adding the `network.client` entitlement required by WebKit's sandboxed helper processes.
 
-| Artifact | Architecture | Signature | DMG |
-| --- | --- | --- | --- |
-| `build/Chim_UNSIGNED.app` | arm64 | Diagnostic, no Apple identity, never promoted | `build/Chim_0.1.0_arm64_UNSIGNED.dmg` |
-| `build/Chim_arm64.app` | arm64 | Apple Development, hardened runtime, App Sandbox | `build/Chim_0.1.0_arm64.dmg` |
-| `build/Chim_universal.app` | arm64 + x86_64 | Apple Development, hardened runtime, App Sandbox | `build/Chim_0.1.0_universal.dmg` |
+| Artifact | Architecture | Signature | App size | DMG size | DMG SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| `build/Chim_arm64.app` / `build/Chim_0.1.0_arm64.dmg` | arm64 | Apple Development, hardened runtime, App Sandbox | executable 22:26:43 | 3,336,399 bytes | `6a37e67bf975ded493591ef6d244b360ff8808040c6a08d9dbc3e12932ac0127` |
+| `build/Chim_universal.app` / `build/Chim_0.1.0_universal.dmg` | arm64 + x86_64 | Apple Development, hardened runtime, App Sandbox | executable 22:32:28 | 4,440,352 bytes | `7eadf811eafcd1e1e71b7d51b4c16177f55299075aede92a931002ace7d11b79` |
+| `build/Chim_UNSIGNED.app` / `build/Chim_0.1.0_arm64_UNSIGNED.dmg` | arm64 | Diagnostic, no Apple identity, never promoted | executable 22:23:42 | 3,352,786 bytes | `ec5b8e5ae43e7582bf1f05ec155ff489897fc4620271503859f1d947dcea99d3` |
 
-Final verification must confirm for each app: bundle ID `com.nikitaparfenovich.Chim`, version `0.1.0` build `1`, icon `AppIcon.icns`, MIT license and complete third-party notices, expected `lipo` slices, valid strict code signature and matching Team ID for signed builds, exact mounted DMG contents. Unsigned artifacts must never satisfy a signed package target.
+Verified for each app: bundle ID `com.nikitaparfenovich.Chim`, version `0.1.0` build `1`, icon `AppIcon.icns`, 1,075-byte MIT license, 46,360-byte complete third-party notices, copyright `Copyright © 2026 Nikita Parfenovich. MIT License.`, no debug trace strings in Release binaries, and expected `lipo` slices. Signed apps pass `codesign --verify --deep --strict`; identifier `com.nikitaparfenovich.Chim`, Authority `Apple Development`, TeamIdentifier matches the eligible certificate subject OU (the literal is intentionally not recorded in tracked files). Hardened runtime is recorded as Runtime Version 27.2.0. Sandbox entitlements are app-sandbox, read-only user-selected files, app-scope bookmarks, and network.client for WebKit XPC; Apple Development also attaches the standard development `get-task-allow` entitlement. The unsigned app has no Apple Authority or TeamIdentifier and signed package targets reject it. Build, package and mount logs end in OK for all three DMGs; each volume contains `Chim.app` plus `Applications` pointing to `/Applications`.
 
 ## Runtime UI smoke
 
@@ -64,7 +64,8 @@ Final verification must confirm for each app: bundle ID `com.nikitaparfenovich.C
 - Encoding menu: Document `Automatic (Windows-1251)`, Contents & Index `Automatic (Windows-1251)`, Page `Windows-1251`; Reset disabled in automatic state; named choices listed.
 - Settings and About: single reused native Settings window; runtime English to Russian and back updates settings, existing document toolbar/menu labels in place without altering book text. About shows the original app icon, localized version/build and license panel.
 - Zoom In via View enlarged the current article and preserved sidebar geometry; Actual Size and zoom model behavior covered by tests.
-- Final signed App Sandbox smoke: see delivery report.
+- Final signed arm64 app in App Sandbox: archive opens, WebView renders the CP1251 Russian article, title and heading `Введение`, sidebar divider 259.5 points, five toolbar controls. Home returns to the declared introduction. Quit and relaunch: one welcome window, then Open Recent resolves the security-scoped bookmark and renders the reference book again.
+- Universal app contains both arm64 and x86_64 slices with valid signature and matching Team ID; only the arm64 slice was executed on this host.
 
 ## Known residual limits
 
