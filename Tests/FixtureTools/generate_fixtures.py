@@ -19,6 +19,7 @@ import html.entities
 import json
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -2098,6 +2099,270 @@ def build_tolerant_sitemap() -> tuple[bytes, dict]:
     )
 
 
+# -- 9c: attachments ---------------------------------------------------------
+
+
+def attachment_7z_payload() -> bytes:
+    """Deterministic 89-byte 7z-signature payload with a non-UTF-8 next header.
+
+    The signature, version, CRCs and start-header offsets are realistic; the
+    next header is deterministic filler, so this is not a readable archive.
+    """
+    next_header = (
+        bytes.fromhex("0100fffe80c0af")
+        + b"Chim synthetic attachment\x00"
+        + bytes(range(0x80, 0x90))
+        + bytes(range(0xF8, 0x100))
+    )
+    start_header = struct.pack(
+        "<QQI", 32, len(next_header), zlib.crc32(next_header) & 0xFFFFFFFF
+    )
+    start_crc = zlib.crc32(start_header) & 0xFFFFFFFF
+    return (
+        bytes.fromhex("377abcaf271c0004")
+        + struct.pack("<I", start_crc)
+        + start_header
+        + next_header
+    )
+
+
+def attachment_zip_payload() -> bytes:
+    """Deterministic 159-byte stored single-entry ZIP (inside.txt, 2020-01-01)."""
+    name = b"inside.txt"
+    data = (
+        b"Chim synthetic attachment payload.\n"
+        + bytes([0xFF, 0xFE, 0x80, 0xC0, 0xAF])
+        + b"\n"
+    )
+    crc = zlib.crc32(data) & 0xFFFFFFFF
+    dos_time = 0
+    dos_date = ((2020 - 1980) << 9) | (1 << 5) | 1
+    local = (
+        struct.pack(
+            "<IHHHHHIIIHH",
+            0x04034B50,
+            20,
+            0,
+            0,
+            dos_time,
+            dos_date,
+            crc,
+            len(data),
+            len(data),
+            len(name),
+            0,
+        )
+        + name
+        + data
+    )
+    central = (
+        struct.pack(
+            "<IHHHHHHIIIHHHHHII",
+            0x02014B50,
+            20,
+            20,
+            0,
+            0,
+            dos_time,
+            dos_date,
+            crc,
+            len(data),
+            len(data),
+            len(name),
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+        )
+        + name
+    )
+    eocd = struct.pack(
+        "<IHHHHIIH", 0x06054B50, 0, 0, 1, 1, len(central), len(local), 0
+    )
+    return local + central + eocd
+
+
+def build_attachments() -> tuple[bytes, dict]:
+    files: dict[str, bytes] = {}
+    articles: list[dict] = []
+    payload_7z = attachment_7z_payload()
+    payload_zip = attachment_zip_payload()
+    for data, label in ((payload_7z, "sample.7z"), (payload_zip, "archive.zip")):
+        try:
+            data.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        raise AssertionError("%s payload must not be valid UTF-8" % label)
+
+    index_html = (
+        "<!DOCTYPE html>\n"
+        '<html lang="ru">\n'
+        "<head>\n"
+        '<meta charset="utf-8">\n'
+        "<title>Вложения</title>\n"
+        "</head>\n"
+        "<body>\n"
+        "<h1>Вложения</h1>\n"
+        "<p>На этой странице собраны вложения книги. Это двоичные файлы, а не текстовые статьи: "
+        "их нельзя декодировать как HTML или показывать как текст страницы.</p>\n"
+        "<ul>\n"
+        '<li><a id="link-sample-7z" href="files/sample.7z">Скачать пример 7z</a></li>\n'
+        '<li><a id="link-archive-zip" href="files/archive.zip">Скачать архив ZIP</a></li>\n'
+        "</ul>\n"
+        '<p><a id="link-home" href="index.html">Главная страница</a></p>\n'
+        "</body>\n"
+        "</html>\n"
+    )
+    index_bytes = index_html.encode("utf-8")
+    files["index.html"] = index_bytes
+    files["files/sample.7z"] = payload_7z
+    files["files/archive.zip"] = payload_zip
+    articles.append(
+        {
+            "path": "/index.html",
+            "title": "Вложения",
+            "encoding": "utf-8",
+            "sha256": sha256(index_bytes),
+        }
+    )
+
+    tree_src = with_source(
+        [
+            {
+                "label": "Вложения",
+                "local": None,
+                "children": [{"label": "Главная", "local": "index.html"}],
+            }
+        ]
+    )
+    keyword_src = [
+        {"label": "вложение", "source": "вложение", "locals": ["index.html"]},
+        {"label": "архив", "source": "архив", "locals": ["index.html"]},
+    ]
+    files["toc.hhc"] = sitemap_bytes(tree_src, encoding="utf-8", charset="utf-8")
+    files["index.hhk"] = sitemap_bytes(keyword_src, encoding="utf-8", charset="utf-8")
+    idx = idxhdr(topic_count=4)
+    files["#IDXHDR"] = idx
+    files["#ITBITS"] = b""
+    files["#SYSTEM"] = system_blob(
+        lang_id=LCID_RU,
+        title="Chim attachments fixture",
+        default_topic="index.html",
+        hhc="toc.hhc",
+        hhk="index.hhk",
+        idx=idx,
+        stem="attachments",
+    )
+    keywords = [
+        {"label": "вложение", "targets": ["/index.html"]},
+        {"label": "архив", "targets": ["/index.html"]},
+    ]
+    binary_specs = [
+        {
+            "path": "/files/sample.7z",
+            "data": payload_7z,
+            "magic_hex": payload_7z[:8].hex(),
+            "format": "7z signature 37 7A BC AF 27 1C, version 00 04, CRC-valid start header pointing at a deterministic non-UTF-8 next header; not a readable archive",
+            "suggested_mime_type": "application/x-7z-compressed",
+        },
+        {
+            "path": "/files/archive.zip",
+            "data": payload_zip,
+            "magic_hex": payload_zip[:4].hex(),
+            "format": "stored single-entry ZIP (inside.txt), local header + central directory + EOCD, fixed 2020-01-01 timestamp",
+            "suggested_mime_type": "application/zip",
+            "zip_entries": ["inside.txt"],
+            "zip_entry_text_prefix": "Chim synthetic attachment payload.",
+        },
+    ]
+    binary_members = []
+    for spec in binary_specs:
+        member = {
+            "path": spec["path"],
+            "size": len(spec["data"]),
+            "sha256": sha256(spec["data"]),
+            "magic_hex": spec["magic_hex"],
+            "format": spec["format"],
+            "renderable": False,
+            "valid_utf8": False,
+            "expected_mime_type": "application/octet-stream",
+            "suggested_mime_type": spec["suggested_mime_type"],
+            "must_serve_bytes_untouched": True,
+        }
+        for key in ("zip_entries", "zip_entry_text_prefix"):
+            if key in spec:
+                member[key] = spec[key]
+        binary_members.append(member)
+
+    extra = {
+        "attachments": {
+            "page": "/index.html",
+            "links": [
+                {
+                    "label": "Скачать пример 7z",
+                    "href": "files/sample.7z",
+                    "member": "/files/sample.7z",
+                    "anchor_id": "link-sample-7z",
+                },
+                {
+                    "label": "Скачать архив ZIP",
+                    "href": "files/archive.zip",
+                    "member": "/files/archive.zip",
+                    "anchor_id": "link-archive-zip",
+                },
+            ],
+            "additional_local_link": {
+                "label": "Главная страница",
+                "href": "index.html",
+                "member": "/index.html",
+                "anchor_id": "link-home",
+            },
+            "binary_members": binary_members,
+            "expectation": (
+                "Both attachment hrefs are relative links to normal archive members. The members hold non-UTF-8 "
+                "binary data and must be served byte-for-byte untouched, never decoded, transcoded or rendered "
+                "as article text. CHMMIMEType currently falls back to application/octet-stream for .7z and "
+                ".zip; a specific archive media type is acceptable if the web layer adds one."
+            ),
+        },
+        "suggested_manual": {"document": "utf-8", "navigation": "utf-8"},
+        "auto_expected": {"document": "utf-8", "navigation": "utf-8"},
+    }
+    return finish_fixture(
+        "attachments",
+        files,
+        lang_id=LCID_RU,
+        title="Chim attachments fixture",
+        default_topic="index.html",
+        purpose=(
+            "Attachment regression: /index.html contains Russian text and relative links to binary "
+            "attachments /files/sample.7z (7z-signature payload) and /files/archive.zip (stored ZIP). "
+            "Both are normal members with non-UTF-8 bytes that must never be rendered as article text."
+        ),
+        acceptance=["ATTACH-01"],
+        page_encoding="utf-8",
+        navigation={
+            "toc_file": "toc.hhc",
+            "index_file": "index.hhk",
+            "encoding": "utf-8",
+            "charset_declared": True,
+            "binary": False,
+            "style": "text sitemap HTML",
+        },
+        tree=tree_src,
+        keywords=keywords,
+        articles=articles,
+        notes=[
+            "Default topic /index.html links to files/sample.7z and files/archive.zip with relative hrefs.",
+            "/files/sample.7z is 89 bytes and /files/archive.zip is 159 bytes; both are normal compressed-section members.",
+            "Neither binary payload decodes as UTF-8; serving them must preserve raw bytes and a binary content type.",
+        ],
+        extra=extra,
+    )
+
+
 # -- 10: malformed vectors ---------------------------------------------------
 
 
@@ -2171,6 +2436,7 @@ def generate(out_dir: Path) -> dict:
         build_security,
         build_encodings,
         build_tolerant_sitemap,
+        build_attachments,
     ]
     fixtures: list[dict] = []
     archives: dict[str, bytes] = {}

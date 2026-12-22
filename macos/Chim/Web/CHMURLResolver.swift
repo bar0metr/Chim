@@ -48,6 +48,8 @@ public enum CHMURLBlockReason: Error, Equatable, Sendable {
     case subframeBlocked
     case automaticNetworkLoadBlocked
     case formSubmissionBlocked
+    /// An http(s) download was requested; network fetching stays disabled.
+    case externalDownloadBlocked
     case downloadBlocked
     case responseBlocked
     case securityRulesUnavailable

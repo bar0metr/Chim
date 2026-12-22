@@ -120,6 +120,7 @@ struct FixtureDescription: Decodable {
     let expected_missing: [String]?
     let expected_blocked_cross_book: [String]?
     let encoding_pages: [FixtureEncodingPage]?
+    let attachments: FixtureAttachments?
 }
 
 struct ManifestNode: Decodable {
@@ -154,6 +155,20 @@ struct FixtureEncodingPage: Decodable {
     let encoding: String
     let title: String
     let marker: String
+}
+
+struct FixtureAttachments: Decodable {
+    let page: String?
+    let binary_members: [FixtureBinaryMember]?
+}
+
+struct FixtureBinaryMember: Decodable {
+    let path: String
+    let size: Int
+    let sha256: String
+    let expected_mime_type: String?
+    let magic_hex: String?
+    let must_serve_bytes_untouched: Bool?
 }
 
 @MainActor
@@ -1517,6 +1532,61 @@ final class DocumentEngineTests: XCTestCase {
         }
         XCTAssertTrue(ArchivePath.isHTML("/topic.shtml"))
         XCTAssertFalse(ArchivePath.isHTML("/Welcome"))
+    }
+
+    func testAttachmentFixtureServesBinaryMembersByteIdentical() async throws {
+        let manifest = try EngineTestSupport.fixture(id: "attachments")
+        let fixtureURL = try EngineTestSupport.fixtureURL(manifest.file)
+        let env = EngineTestEnvironment.make()
+        defer { env.cleanUp() }
+        let model = await openEngineModel(fixtureURL, settings: env.settings)
+        XCTAssertTrue(model.isReady, "load failed: \(String(describing: model.loadError))")
+        assertTree(model, matches: manifest.tree ?? [])
+        assertIndex(model, matches: manifest.keywords)
+        XCTAssertEqual(model.currentTarget, "/index.html")
+        XCTAssertEqual(model.currentPageTitle, "Вложения")
+        XCTAssertEqual(model.currentHeading, "Вложения")
+        XCTAssertEqual(model.currentPageActualEncoding, .utf8)
+
+        let pageResource = try await model.schemeResource(for: try XCTUnwrap(model.renderRequest).url)
+        XCTAssertEqual(pageResource.statusCode, 200)
+        XCTAssertEqual(pageResource.mimeType, "text/html; charset=utf-8")
+        let pageHTML = try XCTUnwrap(String(data: pageResource.data, encoding: .utf8))
+        XCTAssertTrue(pageHTML.contains("Вложения"))
+        XCTAssertTrue(pageHTML.contains("files/sample.7z"))
+        XCTAssertTrue(pageHTML.contains("files/archive.zip"))
+
+        let attachments = try XCTUnwrap(manifest.attachments)
+        let binaries = try XCTUnwrap(attachments.binary_members)
+        XCTAssertEqual(binaries.count, 2)
+        let archive = try CHMArchive(url: fixtureURL)
+        for member in binaries {
+            let raw = try await archive.read(member.path)
+            XCTAssertEqual(raw.count, member.size)
+            XCTAssertEqual(EngineTestSupport.sha256Hex(raw), member.sha256,
+                           "fixture precondition failed for \(member.path)")
+
+            // Plain canonical URL without a generation token, exactly like the attachment
+            // download pipeline calls the provider.
+            let plainURL = try XCTUnwrap(model.webResolver?.url(forMember: member.path))
+            let resource = try await model.schemeResource(for: plainURL)
+            XCTAssertEqual(resource.statusCode, 200, "attachment status for \(member.path)")
+            XCTAssertEqual(resource.mimeType, member.expected_mime_type ?? "application/octet-stream",
+                           "attachment must use a binary MIME type")
+            XCTAssertNotEqual(resource.mimeType, "text/html; charset=utf-8")
+            XCTAssertEqual(resource.data, raw, "attachment bytes were modified for \(member.path)")
+            XCTAssertEqual(EngineTestSupport.sha256Hex(resource.data), member.sha256)
+            let hex = resource.data.map { String(format: "%02x", $0) }.joined()
+            XCTAssertTrue(hex.hasPrefix(member.magic_hex ?? ""), "attachment magic changed for \(member.path)")
+            XCTAssertFalse(String(decoding: resource.data, as: UTF8.self).contains("Content-Security-Policy"),
+                           "binary attachment was transcoded as HTML")
+
+            // A second request through the cache must still return the untouched bytes.
+            let cached = try await model.schemeResource(for: plainURL)
+            XCTAssertEqual(cached.data, raw, "cached attachment bytes differ for \(member.path)")
+        }
+        await archive.close()
+        await model.close()
     }
 
     // MARK: Zoom

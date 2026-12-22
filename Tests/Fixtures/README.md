@@ -28,7 +28,7 @@ python3 Tests/FixtureTools/validate_fixtures.py --chmlib-dir build/chmlib-tools
 
 Last run on macOS 27.2.1 (arm64), Python 3.13.18, CHMLib 0.3 tools built from `build/research/CHMLib` revision `2bef8d063ec7d88a8de6fd9f0513ea42ac0fa21f`:
 
-- `validate_fixtures.py`: `ALL CHECKS PASSED: 10 valid fixtures (373040 bytes), 3 malformed vectors (5632 bytes), 14 committed files including manifest`.
+- `validate_fixtures.py`: `ALL CHECKS PASSED: 11 valid fixtures (410344 bytes), 3 malformed vectors (5632 bytes), 15 committed files including manifest`.
 - Determinism: all 14 files regenerate byte-for-byte from the generator.
 - CHMLib `enumchm` and `extractchm`: exit 0 for every valid fixture, no `*** ERROR ***` line, every extracted file matches the manifest size and SHA-256. Extraction reproduces subdirectories, spaces and Cyrillic file names.
 - `truncated.chm`: `chm_open` succeeds, `enumchm` and `extractchm` print `*** ERROR ***`, and extraction writes no files.
@@ -49,12 +49,13 @@ Last run on macOS 27.2.1 (arm64), Python 3.13.18, CHMLib 0.3 tools built from `b
 | `security.chm` | 37,304 |
 | `encodings.chm` | 37,304 |
 | `tolerant-sitemap.chm` | 37,304 |
+| `attachments.chm` | 37,304 |
 | `truncated.chm` | 4,096 |
 | `corrupt-not-chm.chm` | 1,536 |
 | `empty.chm` | 0 |
-| `manifest.json` | 109,681 |
+| `manifest.json` | 116,862 |
 
-Each valid archive is 37,304 bytes because its MSCompressed stream always contains one zero-padded 32 KiB LZX block. All archives total about 0.37 MiB.
+Each valid archive is 37,304 bytes because its MSCompressed stream always contains one zero-padded 32 KiB LZX block. The 11 valid archives total 410,344 bytes (about 0.39 MiB); with the manifest the committed set is about 0.5 MiB.
 
 ## Archive layout produced by the writer
 
@@ -70,7 +71,7 @@ Each valid archive is 37,304 bytes because its MSCompressed stream always contai
 
 Top-level keys: `schema`, `description`, `generator`, `writer`, `archive_timestamp`, `system_format_version`, `lzx_block_size`, `directory_block_size`, `tree_schema`, `keywords_schema`, `members_schema`, `fixtures[]`, `malformed[]`. `system_format_version` is 3 and every `/#SYSTEM` member begins with that DWORD.
 
-Fixture keys: `id`, `file`, `size`, `sha256`, `purpose`, `acceptance[]`, `valid`, `locale` (integer LCID), `locale_hex`, `title`, `default_topic`, `page_encoding`, `navigation`, `tree`, `keywords`, `articles[]`, `members[]`, `meta_entries[]`, `directory_entries[]`, `notes[]`, plus fixture-specific fields such as `suggested_manual`, `auto_expected`, `encoding_pages`, `raw_vectors`, `security`, `legacy_entities`.
+Fixture keys: `id`, `file`, `size`, `sha256`, `purpose`, `acceptance[]`, `valid`, `locale` (integer LCID), `locale_hex`, `title`, `default_topic`, `page_encoding`, `navigation`, `tree`, `keywords`, `articles[]`, `members[]`, `meta_entries[]`, `directory_entries[]`, `notes[]`, plus fixture-specific fields such as `suggested_manual`, `auto_expected`, `encoding_pages`, `raw_vectors`, `security`, `legacy_entities`, `binary_toc_layout`, `attachments`.
 
 - `navigation`: `toc_file` and `index_file` are archive member names without the leading slash, or null. `encoding` is the source text encoding, `charset_declared` says whether the sitemap carries a charset declaration, `binary` is true for the binary TOC fixture, and `style` describes the format.
 - `tree[]`: `{label, target, children[]}`. `label` is the expected Unicode label after decoding and legacy-entity repair. `target` is null for groups without `Local`; for linked nodes in every fixture except `broken-links.chm` it is the canonical archive path such as `/intro.html`. In `broken-links.chm`, `target` is the authored `Local` string and `resolved` is the canonical member path or null; `status` is one of `ok`, `missing`, `blocked-cross-book`, `rejected-traversal`, `ok-page-missing-anchor`.
@@ -213,6 +214,18 @@ Purpose: isolate tolerant HTML Help sitemap parsing from encoding checks. UTF-8 
 - `/toc.hhc` mixes lowercase and uppercase `li`, `ul` and `object` tags, omits every `</li>`, omits `</object>` on the second and fifth entries (0-based source order 1 and 4), and nests a list inside a group. `/index.hhk` uses the same variations.
 - Expected tree: `Group one` -> `First page` `/first.html`, `Same title` `/first.html`, `Nested child` `/second.html`; `Group two` -> `Third page` `/third.html`, `Same title` `/second.html`.
 - Keywords: `alpha` -> `/first.html`, `/third.html`; `beta` -> `/second.html`; `gamma` -> `/first.html`; `same title` -> `/second.html`.
+
+### `attachments.chm` (binary attachments)
+
+Purpose: attachment regression. `/index.html` holds Russian text and relative links to binary archive members that must never be rendered or transcoded as article text. Locale `0x0419`, default topic `index.html`, title `Chim attachments fixture`.
+
+- `/index.html` (UTF-8, declared, 703 bytes, title/heading `Вложения`): contains `files/sample.7z` and `files/archive.zip` in relative `<a href>` links plus a local link back to `index.html`. Link labels are exact: `Скачать пример 7z` (`id="link-sample-7z"`, `/files/sample.7z`), `Скачать архив ZIP` (`id="link-archive-zip"`, `/files/archive.zip`), `Главная страница` (`id="link-home"`, `/index.html`). Paragraph text includes `На этой странице собраны вложения книги. Это двоичные файлы, а не текстовые статьи` and mentions `вложения`, `двоичные файлы`.
+- `/toc.hhc` and `/index.hhk` (UTF-8, declared): tree `Вложения` group -> `Главная` `/index.html`; keywords `вложение` -> `/index.html`, `архив` -> `/index.html`.
+- `/files/sample.7z` (normal member, 89 bytes, SHA-256 `8821cf686eafdaee005de332d2ca62141dff51ea8a1beebc2ec9dfbbc4ceba63`): starts `37 7A BC AF 27 1C 00 04` (7z signature + version), then a CRC-valid start header (`NextHeaderOffset = 32`, `NextHeaderSize`, `NextHeaderCRC`) and a deterministic next header containing non-UTF-8 bytes (`FF FE 80 C0 AF`, `0x80..0x8F`, `0xF8..0xFF`). It is not a readable archive and does not decode as UTF-8.
+- `/files/archive.zip` (normal member, 159 bytes, SHA-256 `ef4b643365e71f9ae19c179a5099448f30f28a598d86a05b2f9f89e3ffb5deae`): stored single-entry ZIP starting `50 4B 03 04`, with local header, central directory (`PK\x01\x02`) and EOCD (`PK\x05\x06`), fixed 2020-01-01 timestamp. Entry `inside.txt` contains the ASCII line `Chim synthetic attachment payload.` followed by bytes `FF FE 80 C0 AF`; the ZIP passes CRC checks and is not valid UTF-8.
+- Manifest `attachments`: `page` (`/index.html`), `links[]` (`label`, `href`, `member`, `anchor_id`), `additional_local_link`, `binary_members[]` (`path`, `size`, `sha256`, `magic_hex`, `format`, `renderable: false`, `valid_utf8: false`, `expected_mime_type`, `suggested_mime_type`, `must_serve_bytes_untouched: true`; ZIP entries listed) and `expectation`.
+- Current web-layer MIME fallback is `application/octet-stream` for `.7z` and `.zip`; `suggested_mime_type` records `application/x-7z-compressed` and `application/zip` in case the web layer adds specific archive types. Serving the exact member bytes untouched with a binary content type satisfies the fixture; decoding them as HTML or text, transcoding them, or replacing bytes does not.
+- No external tools are needed: `validate_fixtures.py` checks the 7z CRCs and opens the ZIP through Python's `zipfile` (`inside.txt`, CRC valid, magic bytes, non-UTF-8), and CHMLib extracts both binary members with matching SHA-256.
 
 ### Malformed vectors (`manifest.malformed[]`)
 

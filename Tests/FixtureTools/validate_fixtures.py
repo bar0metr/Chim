@@ -25,11 +25,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import shutil
 import struct
 import subprocess
 import sys
+import zipfile
+import zlib
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -519,6 +522,83 @@ def check_fixture_specific(fixture: dict, raw: dict) -> list[str]:
         check(seen_encodings == set(codecs), "encoding coverage gap: %s" % sorted(set(codecs) - seen_encodings))
         evidence.append("23 encoding pages round-trip under their codec; all 21 named encodings covered; marker hex vectors match")
 
+    elif fid == "attachments":
+        page = files["/index.html"]
+        page_text = page.decode("utf-8")
+        check(b'href="files/sample.7z"' in page, "index.html missing relative href to files/sample.7z")
+        check(b'href="files/archive.zip"' in page, "index.html missing relative href to files/archive.zip")
+        for needle in ("Вложения", "Скачать пример 7z", "Скачать архив ZIP", "Главная страница", "двоичные файлы"):
+            check(needle in page_text, "index.html missing text %r" % needle)
+        for anchor in ('id="link-sample-7z"', 'id="link-archive-zip"', 'id="link-home"'):
+            check(anchor in page_text, "index.html missing anchor %s" % anchor)
+        att = fixture["attachments"]
+        check(att["page"] == "/index.html", "attachments.page mismatch")
+        link_members = [link["member"] for link in att["links"]]
+        check(link_members == ["/files/sample.7z", "/files/archive.zip"], "manifest attachment links mismatch")
+        for link in att["links"]:
+            check(link["member"] in files, "attachment member missing: " + link["member"])
+            check(link["href"] in page_text, "manifest href missing from index.html: " + link["href"])
+            check(link["label"] in page_text, "manifest link label missing from index.html: " + link["label"])
+        check(att["additional_local_link"]["member"] == "/index.html", "additional local link target mismatch")
+
+        sample = files["/files/sample.7z"]
+        check(sample.startswith(bytes.fromhex("377abcaf271c0004")), "sample.7z lacks 7z signature/version bytes")
+        check(len(sample) == 89, "sample.7z length changed from 89")
+        start_crc = struct.unpack_from("<I", sample, 8)[0]
+        check(start_crc == (zlib.crc32(sample[12:32]) & 0xFFFFFFFF), "sample.7z start header CRC mismatch")
+        next_offset, next_size, next_crc = struct.unpack_from("<QQI", sample, 12)
+        check(next_offset == 32 and 32 + next_size == len(sample), "sample.7z start header offsets invalid")
+        check((zlib.crc32(sample[32 : 32 + next_size]) & 0xFFFFFFFF) == next_crc, "sample.7z next header CRC mismatch")
+        try:
+            sample.decode("utf-8")
+        except UnicodeDecodeError:
+            pass
+        else:
+            raise Failure("files/sample.7z unexpectedly decodes as UTF-8")
+
+        archive = files["/files/archive.zip"]
+        check(archive.startswith(b"PK\x03\x04"), "archive.zip lacks local file header signature")
+        check(b"PK\x01\x02" in archive, "archive.zip lacks central directory signature")
+        check(archive[-22:-18] == b"PK\x05\x06", "archive.zip lacks trailing EOCD signature")
+        check(len(archive) == 159, "archive.zip length changed from 159")
+        try:
+            archive.decode("utf-8")
+        except UnicodeDecodeError:
+            pass
+        else:
+            raise Failure("files/archive.zip unexpectedly decodes as UTF-8")
+        with zipfile.ZipFile(io.BytesIO(archive)) as zf:
+            check(zf.namelist() == ["inside.txt"], "archive.zip entries mismatch: %r" % zf.namelist())
+            check(zf.testzip() is None, "archive.zip CRC check failed")
+            inside = zf.read("inside.txt")
+            check(inside.startswith(b"Chim synthetic attachment payload.\n"), "archive.zip inside.txt prefix changed")
+            check(inside.endswith(b"\xff\xfe\x80\xc0\xaf\n"), "archive.zip inside.txt payload changed")
+
+        binary_paths = [entry["path"] for entry in att["binary_members"]]
+        check(binary_paths == ["/files/sample.7z", "/files/archive.zip"], "manifest binary_members mismatch")
+        for entry in att["binary_members"]:
+            data = files[entry["path"]]
+            check(len(data) == entry["size"], "attachment size mismatch: " + entry["path"])
+            check(sha256(data) == entry["sha256"], "attachment hash mismatch: " + entry["path"])
+            magic = bytes.fromhex(entry["magic_hex"])
+            check(data.startswith(magic), "attachment magic mismatch: " + entry["path"])
+            check(entry["renderable"] is False, "attachment must be marked non-renderable")
+            check(entry["valid_utf8"] is False, "attachment must be marked non-UTF-8")
+            check(entry["must_serve_bytes_untouched"] is True, "attachment must require byte-identical serving")
+        check(att["binary_members"][0]["size"] == 89, "sample.7z manifest size mismatch")
+        check(att["binary_members"][1]["size"] == 159, "archive.zip manifest size mismatch")
+        check(att["binary_members"][1]["zip_entries"] == ["inside.txt"], "ZIP entry metadata mismatch")
+        toc = files["/toc.hhc"]
+        hhk = files["/index.hhk"]
+        for label in ("Вложения", "Главная"):
+            check(label.encode("utf-8") in toc, "attachments TOC missing UTF-8 label %r" % label)
+        for keyword in ("вложение", "архив"):
+            check(keyword.encode("utf-8") in hhk, "attachments HHK missing UTF-8 keyword %r" % keyword)
+        evidence.append(
+            "index.html links to /files/sample.7z (89 B, 7z signature, CRC-valid start header) and "
+            "/files/archive.zip (159 B, stored ZIP with inside.txt); both non-UTF-8"
+        )
+
     elif fid == "tolerant-sitemap":
         toc = files["/toc.hhc"]
         hhk = files["/index.hhk"]
@@ -527,7 +607,7 @@ def check_fixture_specific(fixture: dict, raw: dict) -> list[str]:
         check(toc.count(b"</object>") + toc.count(b"</OBJECT>") < toc.count(b'type="text/sitemap"'), "tolerant TOC should omit some </object>")
         evidence.append("tolerant sitemap: mixed tag case, omitted </li> and some </object>")
 
-    if fid not in ("mixed-utf8-pages-cp1251-nav", "mixed-cp1251-pages-utf8-nav", "misdeclared-cp1251", "legacy-entities", "binary-contents", "no-sitemap", "broken-links", "security", "encodings", "tolerant-sitemap"):
+    if fid not in ("mixed-utf8-pages-cp1251-nav", "mixed-cp1251-pages-utf8-nav", "misdeclared-cp1251", "legacy-entities", "binary-contents", "no-sitemap", "broken-links", "security", "encodings", "tolerant-sitemap", "attachments"):
         raise Failure("no specific validator for fixture " + fid)
 
     # Manifest member list vs raw directory entries.
@@ -599,7 +679,7 @@ def main() -> int:
     expected_valid = {
         "mixed-utf8-pages-cp1251-nav", "mixed-cp1251-pages-utf8-nav", "misdeclared-cp1251",
         "legacy-entities", "binary-contents", "no-sitemap", "broken-links", "security",
-        "encodings", "tolerant-sitemap",
+        "encodings", "tolerant-sitemap", "attachments",
     }
     missing = expected_valid - set(valid_ids)
     check(not missing, "required fixtures missing from manifest: %s" % sorted(missing))

@@ -119,7 +119,7 @@ private actor Gate {
 
 final class CHMMIMETypeTests: XCTestCase {
     func testHTMLAndCSSContentTypesCarryExplicitUTF8() {
-        for path in ["/index.html", "/INDEX.HTM", "/dir/Page.html", "/x.xhtml", "/x.xht", "/topic.HTML"] {
+        for path in ["/index.html", "/INDEX.HTM", "/dir/Page.html", "/x.xhtml", "/x.xht", "/page.shtml", "/topic.HTML"] {
             XCTAssertEqual(CHMMIMEType.mimeType(forMemberPath: path), "text/html", path)
             XCTAssertEqual(CHMMIMEType.contentType(forMemberPath: path), "text/html; charset=utf-8", path)
             XCTAssertTrue(CHMMIMEType.isHTML(path), path)
@@ -157,6 +157,13 @@ final class CHMMIMETypeTests: XCTestCase {
             ("/tool.hta", "application/octet-stream", "application/octet-stream"),
             ("/payload.vbs", "application/octet-stream", "application/octet-stream"),
             ("/archive.cab", "application/octet-stream", "application/octet-stream"),
+            ("/manual.pdf", "application/pdf", "application/pdf"),
+            ("/manual.PDF", "application/pdf", "application/pdf"),
+            ("/file/unattended.oszone.net.7z", "application/octet-stream", "application/octet-stream"),
+            ("/files/archive.zip", "application/octet-stream", "application/octet-stream"),
+            ("/setup.exe", "application/octet-stream", "application/octet-stream"),
+            ("/library.dll", "application/octet-stream", "application/octet-stream"),
+            ("/installer.msi", "application/octet-stream", "application/octet-stream"),
             ("/README", "application/octet-stream", "application/octet-stream"),
             ("/dir.html/file", "application/octet-stream", "application/octet-stream"),
             ("/.html", "application/octet-stream", "application/octet-stream"),
@@ -171,6 +178,93 @@ final class CHMMIMETypeTests: XCTestCase {
         XCTAssertFalse(CHMMIMEType.isJavaScript("/app.json"))
         XCTAssertFalse(CHMMIMEType.isHTML("/style.css"))
         XCTAssertFalse(CHMMIMEType.isCSS("/index.html"))
+    }
+
+    func testMainFrameRenderPredicateKeepsArticlesAndTextualDocumentsRenderable() {
+        let renderable = [
+            "/catalog.html", "/INDEX.HTM", "/dir/Page.html", "/x.xhtml", "/x.xht", "/page.shtml",
+            "/notes.txt", "/notes.TEXT",
+            "/pic.png", "/photo.jpg", "/photo.jpeg", "/anim.gif", "/bitmap.bmp",
+            "/image.webp", "/favicon.ico", "/diagram.svg", "/manual.pdf",
+            // Shared page-like classification: extensionless CHM topics are HTML pages.
+            "/README", "/topic", "/dir.html/file", "/_#_README_#_"
+        ]
+        for path in renderable {
+            XCTAssertTrue(CHMMIMEType.isRenderableMainFrame(path), path)
+            XCTAssertFalse(CHMMIMEType.isAttachment(path), path)
+            XCTAssertEqual(
+                CHMMIMEType.mainFrameDisposition(forMemberPath: path, shouldPerformDownload: false),
+                .render,
+                path
+            )
+            XCTAssertEqual(
+                CHMMIMEType.mainFrameDisposition(forMemberPath: path, shouldPerformDownload: true),
+                .download,
+                path
+            )
+        }
+    }
+
+    func testAttachmentsAreNeverRenderableMainFrame() {
+        let attachments = [
+            "/file/unattended.oszone.net.7z",
+            "/files/sample.7z",
+            "/files/archive.zip",
+            "/setup.exe", "/SETUP.EXE", "/library.dll",
+            "/installer.msi", "/data.cab", "/payload.bin", "/archive.rar",
+            "/app.js", "/module.mjs", "/style.css", "/font.woff2", "/data.xml",
+            "/topic.hta", "/script.vbs", "/payload.xyz", "/page.html.bak"
+        ]
+        for path in attachments {
+            XCTAssertFalse(CHMMIMEType.isRenderableMainFrame(path), path)
+            XCTAssertTrue(CHMMIMEType.isAttachment(path), path)
+            XCTAssertEqual(
+                CHMMIMEType.mainFrameDisposition(forMemberPath: path, shouldPerformDownload: false),
+                .download,
+                path
+            )
+            XCTAssertEqual(
+                CHMMIMEType.mainFrameDisposition(forMemberPath: path, shouldPerformDownload: true),
+                .download,
+                path
+            )
+        }
+    }
+
+    func testSuggestedFilenameComesFromTheMemberLastComponent() {
+        XCTAssertEqual(
+            CHMMIMEType.suggestedFilename(forMemberPath: "/file/unattended.oszone.net.7z"),
+            "unattended.oszone.net.7z"
+        )
+        XCTAssertEqual(CHMMIMEType.suggestedFilename(forMemberPath: "/files/sample.7z"), "sample.7z")
+        XCTAssertEqual(CHMMIMEType.suggestedFilename(forMemberPath: "archive.tar.gz"), "archive.tar.gz")
+        XCTAssertEqual(CHMMIMEType.suggestedFilename(forMemberPath: "/dir/Привет мир.7z"), "Привет мир.7z")
+        XCTAssertEqual(CHMMIMEType.suggestedFilename(forMemberPath: "/dir/sub/"), "sub")
+        XCTAssertEqual(CHMMIMEType.suggestedFilename(forMemberPath: "/"), "attachment")
+        XCTAssertEqual(CHMMIMEType.suggestedFilename(forMemberPath: ""), "attachment")
+        XCTAssertEqual(CHMMIMEType.suggestedFilename(forMemberPath: "/a/.."), "attachment")
+        XCTAssertEqual(CHMMIMEType.suggestedFilename(forMemberPath: "/a/.hidden"), "hidden")
+    }
+
+    func testFilenameSanitizerRemovesSeparatorsControlsAndDotPrefixes() {
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename("unattended.oszone.net.7z"), "unattended.oszone.net.7z")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename("a/b\\c:d.7z"), "a_b_c_d.7z")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename("bad\u{0000}name\u{000A}.txt"), "badname.txt")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename("  spaced name.txt  "), "spaced name.txt")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename(".hidden"), "hidden")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename("..."), "attachment")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename(".."), "attachment")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename("."), "attachment")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename(""), "attachment")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename("   \n\t "), "attachment")
+        XCTAssertEqual(CHMMIMEType.sanitizedFilename("файл с пробелом.7z"), "файл с пробелом.7z")
+        XCTAssertFalse(CHMMIMEType.sanitizedFilename("../../etc/passwd").contains("/"))
+        XCTAssertFalse(CHMMIMEType.sanitizedFilename("..\\..\\evil.exe").contains("\\"))
+        let long = String(repeating: "a", count: 350) + ".7z"
+        let sanitized = CHMMIMEType.sanitizedFilename(long)
+        XCTAssertLessThanOrEqual(sanitized.count, 200)
+        XCTAssertFalse(sanitized.isEmpty)
+        XCTAssertFalse(sanitized.hasPrefix("."))
     }
 
     func testSchemeResourceFactories() {
@@ -724,6 +818,33 @@ final class CHMSchemeHandlerTests: XCTestCase {
         _ = await waitUntil { xml.finished }
         XCTAssertEqual(contentType(of: xml.response), "application/xml; charset=utf-8")
         XCTAssertEqual(xml.data, xmlBytes)
+    }
+
+    func testBinaryAttachmentBytesAreServedUntouched() async {
+        let members = ["/catalog.html", "/file/unattended.oszone.net.7z"]
+        let resolver = CHMURLResolver(
+            documentID: "doc-1",
+            archiveFileName: "Book.chm",
+            members: members,
+            defaultTopic: "catalog.html"
+        )
+        let bytes: Data = {
+            var data = Data([0x4D, 0x5A, 0x90, 0x00, 0xFF, 0xFE, 0x00, 0x80])
+            data.append(contentsOf: (0..<256).map { UInt8($0) })
+            data.append(contentsOf: [0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C, 0x00, 0x04])
+            return data
+        }()
+        let handler = CHMSchemeHandler(resolver: resolver) { url in
+            let path = resolver.memberPath(forRequestURL: url) ?? ""
+            return SchemeResource.binary(bytes, memberPath: path)
+        }
+        let task = start(handler, "chim://doc-1/file/unattended.oszone.net.7z")
+        let completed = await waitUntil { task.finished }
+        XCTAssertTrue(completed)
+        XCTAssertEqual(task.events, ["response", "data", "finish"])
+        XCTAssertEqual(task.data, bytes)
+        XCTAssertEqual(contentType(of: task.response), "application/octet-stream")
+        XCTAssertEqual(task.response?.mimeType, "application/octet-stream")
     }
 
     func testNormalizesInvalidStatusAndRejectsHeaderInjection() async {

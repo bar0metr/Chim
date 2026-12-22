@@ -45,6 +45,11 @@ public struct ArticleWebSession {
     public var onScrollOffsetChanged: @MainActor (CGPoint) -> Void
     /// Called only for a deliberate `.linkActivated` click on an http(s) link.
     public var openExternalURL: @MainActor (URL) -> Void
+    /// Lifecycle of a deliberate same-book attachment download (save panel → write → finish).
+    public var onDownloadEvent: @MainActor (ArticleWebDownloadEvent) -> Void
+    /// Overrides the native `NSSavePanel` destination chooser (tests or custom UI). `nil` uses
+    /// `ArticleWebDownload.chooseDestination(for:window:)`.
+    public var chooseDownloadDestination: ArticleWebDownload.DestinationChooser?
 
     public init(
         resolver: CHMURLResolver,
@@ -56,7 +61,9 @@ public struct ArticleWebSession {
         onScrollOffsetChanged: @escaping @MainActor (CGPoint) -> Void = { _ in },
         openExternalURL: @escaping @MainActor (URL) -> Void = { url in
             _ = NSWorkspace.shared.open(url)
-        }
+        },
+        onDownloadEvent: @escaping @MainActor (ArticleWebDownloadEvent) -> Void = { _ in },
+        chooseDownloadDestination: ArticleWebDownload.DestinationChooser? = nil
     ) {
         self.resolver = resolver
         self.provider = provider
@@ -66,6 +73,8 @@ public struct ArticleWebSession {
         self.onTitleChanged = onTitleChanged
         self.onScrollOffsetChanged = onScrollOffsetChanged
         self.openExternalURL = openExternalURL
+        self.onDownloadEvent = onDownloadEvent
+        self.chooseDownloadDestination = chooseDownloadDestination
     }
 }
 
@@ -111,12 +120,15 @@ public struct ArticleWebView: NSViewRepresentable {
         configuration.setURLSchemeHandler(coordinator.handler, forURLScheme: CHMURLResolver.scheme)
         coordinator.installScrollBridge(on: userContentController)
 
-        let webView = WKWebView(frame: .zero, configuration: configuration)
+        let webView = ArticleContextMenuWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = coordinator
         webView.uiDelegate = coordinator
         webView.allowsLinkPreview = false
         webView.allowsBackForwardNavigationGestures = false
         webView.allowsMagnification = false
+        webView.onDownloadLinkedFile = { [weak coordinator] point in
+            coordinator?.downloadLinkedFileFromContextMenu(atWindowPoint: point)
+        }
         coordinator.attach(webView: webView, controller: controller)
         return webView
     }
@@ -132,7 +144,7 @@ public struct ArticleWebView: NSViewRepresentable {
 
     // MARK: - Coordinator
 
-    /// Navigation, UI and scheme-handler delegate for one `ArticleWebView`.
+    /// Navigation, download, UI and scheme-handler delegate for one `ArticleWebView`.
     @MainActor
     public final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         var session: ArticleWebSession
@@ -158,6 +170,20 @@ public struct ArticleWebView: NSViewRepresentable {
         private var restoreScheduled = false
         private var restoreAttemptGeneration: UInt64 = 0
         private var scrollMessageProxy: ScrollMessageProxy?
+
+        private struct SaveOperation {
+            let proposal: ArticleDownloadProposal
+            let task: Task<Void, Never>
+        }
+
+        private struct SaveWriteError: Error, Sendable {
+            let message: String
+        }
+
+        /// In-flight attachment saves keyed by operation id. WebKit's WKDownload pipeline cannot
+        /// fetch custom `chim://` URLs ("unsupported URL"), so approved bytes are fetched from the
+        /// injected provider and written only to the location the user confirmed.
+        private var saveOperations: [UUID: SaveOperation] = [:]
 
         private enum RulesState {
             case preparing
@@ -227,6 +253,11 @@ public struct ArticleWebView: NSViewRepresentable {
             restoreAttemptGeneration &+= 1
             restoreScheduled = false
             suppressScrollReports = true
+            let saves = saveOperations.values
+            saveOperations.removeAll()
+            for operation in saves {
+                operation.task.cancel()
+            }
             handler.invalidate()
             webView?.stopLoading()
             webView?.navigationDelegate = nil
@@ -662,7 +693,6 @@ public struct ArticleWebView: NSViewRepresentable {
             }
             let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? false
             let destination = resolveNavigationURL(url)
-            let isDownload = navigationAction.shouldPerformDownload
 
             if navigationAction.navigationType == .formSubmitted {
                 // CSP form-action 'none' is the first line; fail closed here as well.
@@ -671,14 +701,29 @@ public struct ArticleWebView: NSViewRepresentable {
                 return
             }
 
-            if isDownload {
-                if isMainFrame, isLink, case let .external(externalURL) = destination {
-                    openExternal(externalURL)
-                    session.onLinkActivated(.external(externalURL))
-                } else {
-                    reportBlocked(url, .downloadBlocked, isLink: isLink)
+            if navigationAction.shouldPerformDownload {
+                // Explicit download intent: context menu "Download Linked File", an `<a download>`
+                // link, or WebKit asking to save a response. Only validated members of this archive
+                // are saved; external downloads stay offline and blocked paths are denied.
+                // The navigation is always cancelled: WKDownload cannot fetch chim:// URLs, so the
+                // coordinator saves through the provider after the native NSSavePanel.
+                switch destination {
+                case let .member(reference):
+                    // WebKit sets shouldPerformDownload for <a download> and for the context-menu
+                    // "Download Linked File" item (whose navigation action may have no target
+                    // frame and navigationType .other), so every validated member qualifies here.
+                    decisionHandler(.cancel)
+                    startAttachmentSave(member: reference.member)
+                case let .missing(candidate):
+                    reportBlocked(url, .memberNotFound(candidate), isLink: isLink)
+                    decisionHandler(.cancel)
+                case .external:
+                    reportBlocked(url, .externalDownloadBlocked, isLink: isLink)
+                    decisionHandler(.cancel)
+                case let .blocked(reason):
+                    reportBlocked(url, reason, isLink: isLink)
+                    decisionHandler(.cancel)
                 }
-                decisionHandler(.cancel)
                 return
             }
 
@@ -686,37 +731,62 @@ public struct ArticleWebView: NSViewRepresentable {
                 switch destination {
                 case let .member(reference):
                     if url.scheme?.lowercased() != CHMURLResolver.scheme {
-                        // ms-its:/mk:@MSITStore: link. WebKit has no handler for that scheme, so
-                        // cancel this navigation and load the already validated member URL.
-                        if isLink {
-                            guard let canonical = session.resolver.url(
-                                forMember: reference.member,
-                                fragment: reference.fragment,
-                                query: reference.query
-                            ) else {
-                                reportBlocked(url, .memberNotFound(reference.member), isLink: true)
-                                decisionHandler(.cancel)
-                                return
-                            }
-                            session.onLinkActivated(.member(reference))
-                            decisionHandler(.cancel)
-                            Task { @MainActor [weak self] in
-                                self?.startLoad(canonical)
-                            }
-                        } else {
+                        // ms-its:/mk:@MSITStore: link. WebKit has no handler for that scheme.
+                        guard isLink else {
                             reportBlocked(url, .unsupportedScheme(url.scheme?.lowercased() ?? ""), isLink: false)
                             decisionHandler(.cancel)
+                            return
+                        }
+                        if CHMMIMEType.isAttachment(reference.member) {
+                            // Archive link to an attachment: save it; no member activation/history.
+                            decisionHandler(.cancel)
+                            startAttachmentSave(member: reference.member)
+                            return
+                        }
+                        guard let canonical = session.resolver.url(
+                            forMember: reference.member,
+                            fragment: reference.fragment,
+                            query: reference.query
+                        ) else {
+                            reportBlocked(url, .memberNotFound(reference.member), isLink: true)
+                            decisionHandler(.cancel)
+                            return
+                        }
+                        session.onLinkActivated(.member(reference))
+                        decisionHandler(.cancel)
+                        Task { @MainActor [weak self] in
+                            self?.startLoad(canonical)
                         }
                         return
                     }
-                    inFlightURL = url
-                    currentMember = reference.member
-                    if isLink {
-                        // Same-document fragment navigations do not fire didFinish; reflect the URL now.
-                        controller?.noteURL(url)
-                        session.onLinkActivated(.member(reference))
+
+                    let disposition = CHMMIMEType.mainFrameDisposition(
+                        forMemberPath: reference.member,
+                        shouldPerformDownload: false
+                    )
+                    switch disposition {
+                    case .download:
+                        if isLink {
+                            // Plain click on an attachment: cancel the navigation and save it
+                            // after the user chooses a location. The article stays on screen and
+                            // onLinkActivated is not fired, so history/selection do not move.
+                            decisionHandler(.cancel)
+                            startAttachmentSave(member: reference.member)
+                        } else {
+                            // Never render raw binary and never download without a user gesture.
+                            reportBlocked(url, .downloadBlocked, isLink: false)
+                            decisionHandler(.cancel)
+                        }
+                    case .render:
+                        inFlightURL = url
+                        currentMember = reference.member
+                        if isLink {
+                            // Same-document fragment navigations do not fire didFinish; reflect the URL now.
+                            controller?.noteURL(url)
+                            session.onLinkActivated(.member(reference))
+                        }
+                        decisionHandler(.allow)
                     }
-                    decisionHandler(.allow)
                 case let .missing(candidate):
                     if isLink {
                         // The UI model turns this into a navigation request, which then reaches
@@ -745,10 +815,37 @@ public struct ArticleWebView: NSViewRepresentable {
             }
 
             // New windows and subframes. Popups are never created; a deliberate same-book
-            // new-window link is loaded in this single WebView instead.
+            // new-window link is loaded in this single WebView (attachments are saved instead).
             if isLink {
                 switch destination {
                 case let .member(reference):
+                    if url.scheme?.lowercased() != CHMURLResolver.scheme {
+                        if CHMMIMEType.isAttachment(reference.member) {
+                            decisionHandler(.cancel)
+                            startAttachmentSave(member: reference.member)
+                            return
+                        }
+                        guard let canonical = session.resolver.url(
+                            forMember: reference.member,
+                            fragment: reference.fragment,
+                            query: reference.query
+                        ) else {
+                            reportBlocked(url, .memberNotFound(reference.member), isLink: true)
+                            decisionHandler(.cancel)
+                            return
+                        }
+                        session.onLinkActivated(.member(reference))
+                        decisionHandler(.cancel)
+                        Task { @MainActor [weak self] in
+                            self?.startLoad(canonical)
+                        }
+                        return
+                    }
+                    if CHMMIMEType.isAttachment(reference.member) {
+                        decisionHandler(.cancel)
+                        startAttachmentSave(member: reference.member)
+                        return
+                    }
                     guard let canonical = session.resolver.url(
                         forMember: reference.member,
                         fragment: reference.fragment,
@@ -929,6 +1026,160 @@ public struct ArticleWebView: NSViewRepresentable {
             }
         }
 
+        // MARK: - Attachment saving
+
+        /// Starts a user-approved save of one existing archive member.
+        ///
+        /// The native save panel is shown first; only after the user confirms a destination are
+        /// the member bytes requested from the injected provider and written unmodified. Nothing
+        /// is ever executed or opened. Cancellation writes no file and leaves the page untouched.
+        private func startAttachmentSave(member: String) {
+            guard let canonicalURL = session.resolver.url(forMember: member) else {
+                session.onNavigationBlocked(nil, .memberNotFound(member))
+                return
+            }
+            let proposal = ArticleDownloadProposal(
+                member: member,
+                suggestedFilename: CHMMIMEType.suggestedFilename(forMemberPath: member),
+                sourceURL: canonicalURL
+            )
+            let id = UUID()
+            session.onDownloadEvent(.started(proposal))
+            let task = Task { @MainActor [weak self] in
+                guard let self else { return }
+                await self.runAttachmentSave(id: id, proposal: proposal, canonicalURL: canonicalURL)
+            }
+            saveOperations[id] = SaveOperation(proposal: proposal, task: task)
+        }
+
+        private func runAttachmentSave(
+            id: UUID,
+            proposal: ArticleDownloadProposal,
+            canonicalURL: URL
+        ) async {
+            let chooser = session.chooseDownloadDestination
+            let hostWindow = webView?.window
+            let chosen: URL?
+            if let chooser {
+                chosen = await chooser(proposal, hostWindow)
+            } else {
+                chosen = await ArticleWebDownload.chooseDestination(for: proposal, window: hostWindow)
+            }
+            guard saveOperations[id] != nil, !Task.isCancelled else { return }
+            guard let chosen, chosen.isFileURL else {
+                // User cancelled: nothing was fetched or written.
+                finishAttachmentSave(id, .cancelled(proposal))
+                return
+            }
+
+            var isDirectory: ObjCBool = false
+            if FileManager.default.fileExists(atPath: chosen.path, isDirectory: &isDirectory),
+               isDirectory.boolValue {
+                finishAttachmentSave(id, .failed(proposal, message: "The chosen destination is a folder."))
+                return
+            }
+
+            // Fetch first: a provider failure must not delete an existing file at the destination.
+            let resource: SchemeResource
+            do {
+                resource = try await session.provider(canonicalURL)
+            } catch {
+                guard saveOperations[id] != nil, !Task.isCancelled else { return }
+                let nsError = error as NSError
+                finishAttachmentSave(id, .failed(proposal, message: nsError.localizedDescription))
+                return
+            }
+            guard saveOperations[id] != nil, !Task.isCancelled else { return }
+            guard (200...299).contains(resource.statusCode) else {
+                finishAttachmentSave(
+                    id,
+                    .failed(proposal, message: "The attachment could not be read (status \(resource.statusCode)).")
+                )
+                return
+            }
+
+            let data = resource.data
+            let destination = chosen
+            let result: Result<Void, SaveWriteError> = await Task.detached(priority: .userInitiated) {
+                do {
+                    try data.write(to: destination, options: .atomic)
+                    return .success(())
+                } catch {
+                    return .failure(SaveWriteError(message: error.localizedDescription))
+                }
+            }.value
+            guard saveOperations[id] != nil, !Task.isCancelled else { return }
+            switch result {
+            case .success:
+                finishAttachmentSave(id, .finished(proposal, destination: destination))
+            case let .failure(failure):
+                finishAttachmentSave(id, .failed(proposal, message: failure.message))
+            }
+        }
+
+        private func finishAttachmentSave(_ id: UUID, _ event: ArticleWebDownloadEvent) {
+            saveOperations.removeValue(forKey: id)
+            session.onDownloadEvent(event)
+        }
+
+        // MARK: - Native context-menu download
+
+        /// Handles the native web-view context-menu item "Download Linked File".
+        ///
+        /// WebKit builds that menu itself and invokes a WKDownload directly, bypassing
+        /// `decidePolicyForNavigationAction`; WKDownload cannot fetch `chim://` URLs. The
+        /// `ArticleContextMenuWebView` subclass retargets the menu item here, and this method
+        /// resolves the anchor under the right-click point to a validated member (saved through the
+        /// provider after the save panel), or reports an external/blocked destination.
+        func downloadLinkedFileFromContextMenu(atWindowPoint point: NSPoint?) {
+            guard let webView else { return }
+            let script: String
+            if let point {
+                let local = webView.convert(point, from: nil)
+                let zoom = webView.pageZoom > 0 ? Double(webView.pageZoom) : 1.0
+                let topDownY = webView.isFlipped ? Double(local.y) : Double(webView.bounds.height - local.y)
+                let cssX = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), Double(local.x) / zoom)
+                let cssY = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), topDownY / zoom)
+                script = """
+                (function () {
+                  var e = document.elementFromPoint(\(cssX), \(cssY));
+                  var a = e && e.closest ? e.closest('a[href]') : null;
+                  return a ? a.href : '';
+                })()
+                """
+            } else {
+                // Keyboard-invoked context menu: use the focused element or the selection anchor.
+                script = """
+                (function () {
+                  var active = document.activeElement;
+                  var a = active && active.closest ? active.closest('a[href]') : null;
+                  if (!a) {
+                    var sel = window.getSelection();
+                    var node = sel && sel.anchorNode;
+                    if (node && node.nodeType !== 1) { node = node.parentElement; }
+                    if (node && node.closest) { a = node.closest('a[href]'); }
+                  }
+                  return a ? a.href : '';
+                })()
+                """
+            }
+            webView.evaluateJavaScript(script) { [weak self] value, _ in
+                guard let self, let href = value as? String, !href.isEmpty else { return }
+                self.handleContextMenuDownloadHref(href)
+            }
+        }
+
+        private func handleContextMenuDownloadHref(_ href: String) {
+            switch session.resolver.resolve(href: href, from: currentMember ?? "/") {
+            case let .member(reference):
+                startAttachmentSave(member: reference.member)
+            case let .external(url):
+                reportBlocked(url, .externalDownloadBlocked, isLink: true)
+            case let .blocked(reason):
+                reportBlocked(URL(string: href), reason, isLink: true)
+            }
+        }
+
         // MARK: WKUIDelegate
 
         public func webView(
@@ -941,6 +1192,74 @@ public struct ArticleWebView: NSViewRepresentable {
             session.onNavigationBlocked(navigationAction.request.url, .popupBlocked)
             return nil
         }
+    }
+}
+
+// MARK: - Context-menu web view
+
+/// `WKWebView` subclass that redirects the native context-menu "Download Linked File" item.
+///
+/// On macOS WebKit presents its link context menu from `rightMouseDown` and builds the items
+/// itself (`menu(for:)` is never consulted). `willOpenMenu(_:with:)` is the public NSView hook
+/// that receives the populated menu. The download item is identified by WebKit's stable
+/// `WKMenuItemIdentifierDownloadLinkedFile` identifier (with action/tag/title fallbacks) and
+/// retargeted to this subclass; all other items are left untouched. The right-click location is
+/// captured so the coordinator can resolve the hovered anchor to a validated `chim://` member.
+@MainActor
+final class ArticleContextMenuWebView: WKWebView {
+    /// Called when the user selects the native "Download Linked File" item.
+    var onDownloadLinkedFile: ((NSPoint?) -> Void)?
+
+    /// Window-space location of the right-click / control-click that opened the menu.
+    private var contextClickLocation: NSPoint?
+
+    /// Last menu presented by WebKit. Internal so runtime tests can exercise the retargeted item.
+    private(set) var lastOpenedMenu: NSMenu?
+
+    override func rightMouseDown(with event: NSEvent) {
+        contextClickLocation = event.locationInWindow
+        super.rightMouseDown(with: event)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if event.modifierFlags.contains(.control) {
+            contextClickLocation = event.locationInWindow
+        }
+        super.mouseDown(with: event)
+    }
+
+    override func willOpenMenu(_ menu: NSMenu, with event: NSEvent) {
+        lastOpenedMenu = menu
+        if let index = menu.items.firstIndex(where: Self.isDownloadLinkedFileItem) {
+            menu.items[index].target = self
+            menu.items[index].action = #selector(downloadLinkedFileFromMenu(_:))
+        }
+        super.willOpenMenu(menu, with: event)
+    }
+
+    override func didCloseMenu(_ menu: NSMenu, with event: NSEvent?) {
+        super.didCloseMenu(menu, with: event)
+        lastOpenedMenu = nil
+    }
+
+    private static func isDownloadLinkedFileItem(_ item: NSMenuItem) -> Bool {
+        let identifier = (item.identifier?.rawValue ?? "").lowercased()
+        if identifier.contains("downloadlinkedfile") {
+            return true
+        }
+        let action = item.action.map { NSStringFromSelector($0) } ?? ""
+        guard action == "forwardContextMenuAction:" else { return false }
+        if item.tag == 2 {
+            return true
+        }
+        let title = item.title.lowercased()
+        return title.contains("download linked") || title.contains("загрузить файл по ссылке")
+    }
+
+    @objc private func downloadLinkedFileFromMenu(_ sender: Any?) {
+        let location = contextClickLocation
+        contextClickLocation = nil
+        onDownloadLinkedFile?(location)
     }
 }
 

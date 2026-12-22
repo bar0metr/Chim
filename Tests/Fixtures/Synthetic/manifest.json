@@ -3193,6 +3193,212 @@
         "document": "utf-8",
         "navigation": "utf-8"
       }
+    },
+    {
+      "id": "attachments",
+      "file": "attachments.chm",
+      "size": 37304,
+      "sha256": "05f185492d43c4049ab850f0e3022cf6a353bc59403bb01fa07ae67d6f2ad5da",
+      "purpose": "Attachment regression: /index.html contains Russian text and relative links to binary attachments /files/sample.7z (7z-signature payload) and /files/archive.zip (stored ZIP). Both are normal members with non-UTF-8 bytes that must never be rendered as article text.",
+      "acceptance": [
+        "ATTACH-01"
+      ],
+      "valid": true,
+      "locale": 1049,
+      "locale_hex": "0x0419",
+      "title": "Chim attachments fixture",
+      "default_topic": "index.html",
+      "page_encoding": "utf-8",
+      "navigation": {
+        "toc_file": "toc.hhc",
+        "index_file": "index.hhk",
+        "encoding": "utf-8",
+        "charset_declared": true,
+        "binary": false,
+        "style": "text sitemap HTML"
+      },
+      "tree": [
+        {
+          "label": "Вложения",
+          "target": null,
+          "children": [
+            {
+              "label": "Главная",
+              "target": "/index.html",
+              "children": []
+            }
+          ]
+        }
+      ],
+      "keywords": [
+        {
+          "label": "вложение",
+          "targets": [
+            "/index.html"
+          ]
+        },
+        {
+          "label": "архив",
+          "targets": [
+            "/index.html"
+          ]
+        }
+      ],
+      "articles": [
+        {
+          "path": "/index.html",
+          "title": "Вложения",
+          "encoding": "utf-8",
+          "sha256": "02e79a58ded44535e6d6d2c7959d71cb08923ed9cfc935a378e2f3893cf89574"
+        }
+      ],
+      "members": [
+        {
+          "path": "/#IDXHDR",
+          "kind": "special",
+          "size": 4096,
+          "sha256": "f6413b609fb055c13ea9fb5bfe69a82a3f5080d3b87a7a4ccbc9eb45e090e49a"
+        },
+        {
+          "path": "/#ITBITS",
+          "kind": "special",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/#SYSTEM",
+          "kind": "special",
+          "size": 4274,
+          "sha256": "128b67878a33ee39e217225b1782ba23dfd16f772e1caeba3afd1d5515090c14"
+        },
+        {
+          "path": "/files/archive.zip",
+          "kind": "normal",
+          "size": 159,
+          "sha256": "ef4b643365e71f9ae19c179a5099448f30f28a598d86a05b2f9f89e3ffb5deae"
+        },
+        {
+          "path": "/files/sample.7z",
+          "kind": "normal",
+          "size": 89,
+          "sha256": "8821cf686eafdaee005de332d2ca62141dff51ea8a1beebc2ec9dfbbc4ceba63"
+        },
+        {
+          "path": "/index.hhk",
+          "kind": "normal",
+          "size": 441,
+          "sha256": "bfbfd001bf0c90a1eacc470475b575cd2fd3f18ee6581195f7d0f1300f75d8df"
+        },
+        {
+          "path": "/index.html",
+          "kind": "normal",
+          "size": 703,
+          "sha256": "02e79a58ded44535e6d6d2c7959d71cb08923ed9cfc935a378e2f3893cf89574"
+        },
+        {
+          "path": "/toc.hhc",
+          "kind": "normal",
+          "size": 416,
+          "sha256": "58f425152c6a9b4b92122c018cb053c8a5bb5a1bae0851d50a0bb1df4bdf1b72"
+        }
+      ],
+      "meta_entries": [
+        {
+          "path": "::DataSpace/NameList",
+          "size": 60
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Content",
+          "size": 32784
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/ControlData",
+          "size": 28
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/SpanInfo",
+          "size": 8
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/List",
+          "size": 76
+        },
+        {
+          "path": "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/ResetTable",
+          "size": 48
+        }
+      ],
+      "directory_entries": [
+        "/",
+        "::DataSpace/Storage/MSCompressed/Transform/{7FC28940-9D31-11D0-9B27-00A0C91E9C7C}/InstanceData/"
+      ],
+      "notes": [
+        "Default topic /index.html links to files/sample.7z and files/archive.zip with relative hrefs.",
+        "/files/sample.7z is 89 bytes and /files/archive.zip is 159 bytes; both are normal compressed-section members.",
+        "Neither binary payload decodes as UTF-8; serving them must preserve raw bytes and a binary content type."
+      ],
+      "attachments": {
+        "page": "/index.html",
+        "links": [
+          {
+            "label": "Скачать пример 7z",
+            "href": "files/sample.7z",
+            "member": "/files/sample.7z",
+            "anchor_id": "link-sample-7z"
+          },
+          {
+            "label": "Скачать архив ZIP",
+            "href": "files/archive.zip",
+            "member": "/files/archive.zip",
+            "anchor_id": "link-archive-zip"
+          }
+        ],
+        "additional_local_link": {
+          "label": "Главная страница",
+          "href": "index.html",
+          "member": "/index.html",
+          "anchor_id": "link-home"
+        },
+        "binary_members": [
+          {
+            "path": "/files/sample.7z",
+            "size": 89,
+            "sha256": "8821cf686eafdaee005de332d2ca62141dff51ea8a1beebc2ec9dfbbc4ceba63",
+            "magic_hex": "377abcaf271c0004",
+            "format": "7z signature 37 7A BC AF 27 1C, version 00 04, CRC-valid start header pointing at a deterministic non-UTF-8 next header; not a readable archive",
+            "renderable": false,
+            "valid_utf8": false,
+            "expected_mime_type": "application/octet-stream",
+            "suggested_mime_type": "application/x-7z-compressed",
+            "must_serve_bytes_untouched": true
+          },
+          {
+            "path": "/files/archive.zip",
+            "size": 159,
+            "sha256": "ef4b643365e71f9ae19c179a5099448f30f28a598d86a05b2f9f89e3ffb5deae",
+            "magic_hex": "504b0304",
+            "format": "stored single-entry ZIP (inside.txt), local header + central directory + EOCD, fixed 2020-01-01 timestamp",
+            "renderable": false,
+            "valid_utf8": false,
+            "expected_mime_type": "application/octet-stream",
+            "suggested_mime_type": "application/zip",
+            "must_serve_bytes_untouched": true,
+            "zip_entries": [
+              "inside.txt"
+            ],
+            "zip_entry_text_prefix": "Chim synthetic attachment payload."
+          }
+        ],
+        "expectation": "Both attachment hrefs are relative links to normal archive members. The members hold non-UTF-8 binary data and must be served byte-for-byte untouched, never decoded, transcoded or rendered as article text. CHMMIMEType currently falls back to application/octet-stream for .7z and .zip; a specific archive media type is acceptable if the web layer adds one."
+      },
+      "suggested_manual": {
+        "document": "utf-8",
+        "navigation": "utf-8"
+      },
+      "auto_expected": {
+        "document": "utf-8",
+        "navigation": "utf-8"
+      }
     }
   ],
   "malformed": [
