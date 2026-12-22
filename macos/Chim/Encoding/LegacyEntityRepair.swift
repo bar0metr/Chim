@@ -247,6 +247,8 @@ public enum LegacyEntityRepair {
             let endOffset = j < parts.count ? partOffsets[j] : scalars.count
             let leftNeighbor: Unicode.Scalar? = startOffset > 0 ? scalars[startOffset - 1] : nil
             let rightNeighbor: Unicode.Scalar? = endOffset < scalars.count ? scalars[endOffset] : nil
+            let leftWordLength = startOffset > 0 ? literalWordLength(around: startOffset - 1, in: scalars) : 0
+            let rightWordLength = endOffset < scalars.count ? literalWordLength(around: endOffset, in: scalars) : 0
 
             let bytes = tokens.compactMap(\.byte)
             let ordinaryRun = tokens.map(\.expansionText).joined()
@@ -258,6 +260,8 @@ public enum LegacyEntityRepair {
                     tokenCount: tokens.count,
                     leftNeighbor: leftNeighbor,
                     rightNeighbor: rightNeighbor,
+                    leftWordLength: leftWordLength,
+                    rightWordLength: rightWordLength,
                     literalScripts: literalScripts
                 ) {
                     runReplacements[runOrdinal] = decoded
@@ -310,6 +314,8 @@ public enum LegacyEntityRepair {
         tokenCount: Int,
         leftNeighbor: Unicode.Scalar?,
         rightNeighbor: Unicode.Scalar?,
+        leftWordLength: Int,
+        rightWordLength: Int,
         literalScripts: Set<ScriptKind>
     ) -> Bool {
         guard !candidate.isEmpty, candidate != ordinaryRun else { return false }
@@ -381,16 +387,27 @@ public enum LegacyEntityRepair {
             for scalar in ordinaryLetters where scriptKind(of: scalar) == candidateScript {
                 return false
             }
-            // Cyrillic/Greek/Hebrew/Arabic/CJK runs glued to letters of another script are
-            // rejected: this keeps "Caf&eacute;" and "Fran&ccedil;ais" intact under CP1251.
-            if let leftNeighbor, isGluedDisallowed(leftNeighbor, candidateScript: candidateScript) { return false }
-            if let rightNeighbor, isGluedDisallowed(rightNeighbor, candidateScript: candidateScript) { return false }
+            // Cyrillic/Greek/Hebrew/Arabic/CJK runs glued to a multi-letter Latin word are
+            // rejected: this keeps "Caf&eacute;", "Fran&ccedil;ais", "na&iuml;ve" and even
+            // multi-entity genuine forms like "cr&eacute;&eacute;e" intact under CP1251.
+            // A lone Latin letter between legacy runs ("Процесcоры") is a homoglyph inside the
+            // same mojibake word, not a genuine Latin word, and is allowed.
+            if let leftNeighbor, isGluedDisallowed(leftNeighbor, candidateScript: candidateScript, tokenCount: tokenCount, neighborWordLength: leftWordLength) { return false }
+            if let rightNeighbor, isGluedDisallowed(rightNeighbor, candidateScript: candidateScript, tokenCount: tokenCount, neighborWordLength: rightWordLength) { return false }
             if tokenCount == 1 {
                 // A lone accented entity inside otherwise Latin text ("… entities &eacute; …")
-                // is genuine text, not legacy bytes. Accept single-token runs only when the
-                // label literally uses the candidate script or has no literal Latin letters.
+                // is genuine text, not legacy bytes. Accept single-token runs when the label
+                // literally uses the candidate script, has no literal Latin letters, or the
+                // candidate is a plausible standalone word of the target script. This repairs
+                // real HTML Help labels such as "Microsoft Windows 8 &egrave; 8.1" -> "… 8 и 8.1"
+                // and "Outlook &egrave; &ograve;.&auml;." -> "Outlook и т.д." while keeping
+                // "&eacute;" -> "й" (not a Russian word) and "&agrave;" -> "а" (ambiguous with
+                // French) untouched.
                 let corroboratedByContext = literalScripts.contains(candidateScript) || !literalScripts.contains(.latin)
-                if !corroboratedByContext { return false }
+                if !corroboratedByContext,
+                   !isPlausibleStandaloneCandidate(candidate, script: candidateScript, leftNeighbor: leftNeighbor, rightNeighbor: rightNeighbor) {
+                    return false
+                }
             }
             return true
 
@@ -399,9 +416,49 @@ public enum LegacyEntityRepair {
         }
     }
 
-    private static func isGluedDisallowed(_ neighbor: Unicode.Scalar, candidateScript: ScriptKind) -> Bool {
+    private static func isGluedDisallowed(
+        _ neighbor: Unicode.Scalar,
+        candidateScript: ScriptKind,
+        tokenCount: Int,
+        neighborWordLength: Int
+    ) -> Bool {
         guard CharacterSet.letters.contains(neighbor) else { return false }
-        return scriptKind(of: neighbor) != candidateScript
+        guard scriptKind(of: neighbor) != candidateScript else { return false }
+        // Multi-token legacy runs may contain a single literal Latin homoglyph ("Процесcоры").
+        if tokenCount >= 2, neighborWordLength <= 1 { return false }
+        return true
+    }
+
+    /// Length (in letters) of the literal word that contains `index`, computed on raw label
+    /// scalars. Entity syntax characters (';', '&') stop the expansion, so a Latin letter right
+    /// between two entity runs has word length 1.
+    private static func literalWordLength(around index: Int, in scalars: [Unicode.Scalar]) -> Int {
+        guard index >= 0, index < scalars.count, CharacterSet.letters.contains(scalars[index]) else { return 0 }
+        var start = index
+        var end = index
+        while start > 0, CharacterSet.letters.contains(scalars[start - 1]) { start -= 1 }
+        while end + 1 < scalars.count, CharacterSet.letters.contains(scalars[end + 1]) { end += 1 }
+        return end - start + 1
+    }
+
+    /// True when a single-scalar candidate is a plausible standalone word of the target script.
+    /// For Cyrillic this is the set of common one-letter Russian words/prepositions minus the
+    /// ambiguous "а" (French "à" must survive), plus "т"/"д" next to a dot ("т.д." abbreviations).
+    private static func isPlausibleStandaloneCandidate(
+        _ candidate: String,
+        script: ScriptKind,
+        leftNeighbor: Unicode.Scalar?,
+        rightNeighbor: Unicode.Scalar?
+    ) -> Bool {
+        guard script == .cyrillic else { return false }
+        let letters = candidate.unicodeScalars.filter { CharacterSet.letters.contains($0) }
+        guard letters.count == 1, let scalar = letters.first else { return false }
+        let lowered = String(scalar).lowercased()
+        if ["и", "в", "с", "к", "о", "у", "я"].contains(lowered) { return true }
+        if ["т", "д"].contains(lowered) {
+            return rightNeighbor?.value == 0x2E || leftNeighbor?.value == 0x2E
+        }
+        return false
     }
 
     private static func singleScript(of letters: [Unicode.Scalar]) -> ScriptKind? {
@@ -621,7 +678,22 @@ public enum LegacyEntityRepair {
         return table
     }()
 
+    /// Secondary lossless single-byte inverse for scalars outside the Windows-1252 repertoire,
+    /// using the Windows-1250 table (e.g. "&Dstrok;" U+0110 -> byte 0xD0, which is CP1251 "Р").
+    /// Real HTML Help sitemaps occasionally contain such Central-European entity spellings for
+    /// CP1251 bytes. Scalars already in the Windows-1252/Latin-1 inverse are never remapped.
+    private static let inverseLatin2Fallback: [UInt32: UInt8] = {
+        var table: [UInt32: UInt8] = [:]
+        for (offset, scalar) in SingleByteTables.windows1250.enumerated() {
+            let key = UInt32(scalar)
+            if inverseTable[key] == nil, table[key] == nil {
+                table[key] = UInt8(0x80 + offset)
+            }
+        }
+        return table
+    }()
+
     private static func inverseByte(_ scalar: Unicode.Scalar) -> UInt8? {
-        inverseTable[scalar.value]
+        inverseTable[scalar.value] ?? inverseLatin2Fallback[scalar.value]
     }
 }

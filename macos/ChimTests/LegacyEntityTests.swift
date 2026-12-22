@@ -394,4 +394,101 @@ final class LegacyEntityTests: XCTestCase {
         XCTAssertEqual(blank.text, "")
         XCTAssertFalse(blank.didRepair)
     }
+
+    // MARK: Real-archive labels (OSzone CHM): single-entity words, homoglyphs and 1250 fallback
+
+    func testRealArchiveLegacyEntityLabelsRepairCompletely() {
+        let cases: [(raw: String, expected: String)] = [
+        ("&Auml;&icirc; &ntilde;&acirc;&egrave;&auml;&agrave;&iacute;&egrave;&yuml;", "До свидания"),
+        ("&Auml;&icirc;&ecirc;&oacute;&igrave;&aring;&iacute;&ograve;&agrave;&ouml;&egrave;&yuml; OSzone", "Документация OSzone"),
+        ("&Ocirc;&icirc;&eth;&oacute;&igrave;", "Форум"),
+        ("&Ecirc;&euml;&egrave;&aring;&iacute;&ograve;&ntilde;&ecirc;&egrave;&aring; &Icirc;&Ntilde; Microsoft", "Клиентские ОС Microsoft"),
+        ("Microsoft Windows 8 &egrave; 8.1", "Microsoft Windows 8 и 8.1"),
+        ("Microsoft Windows 95/98/Me (&agrave;&eth;&otilde;&egrave;&acirc;)", "Microsoft Windows 95/98/Me (архив)"),
+        ("Microsoft Office (Word, Excel, Outlook &egrave; &ograve;.&auml;.)", "Microsoft Office (Word, Excel, Outlook и т.д.)"),
+        ("&Iuml;&eth;&icirc;&ouml;&aring;&ntilde;c&icirc;&eth;&ucirc;", "Процесcоры"),
+        ("&Dstrok;&agrave;&ccedil;&atilde;&icirc;&iacute;, &icirc;&otilde;&euml;&agrave;&aelig;&auml;&aring;&iacute;&egrave;&aring; &egrave; &igrave;&icirc;&auml;&auml;&egrave;&iacute;&atilde;", "Разгон, охлаждение и моддинг"),
+        ("&Iacute;&aring;&iuml;&icirc;&iacute;&yuml;&ograve;&iacute;&ucirc;&aring; &iuml;&eth;&icirc;&aacute;&euml;&aring;&igrave;&ucirc; &ntilde; &AElig;&aring;&euml;&aring;&ccedil;&icirc;&igrave;", "Непонятные проблемы с Железом"),
+        ("Linux &egrave; FreeBSD", "Linux и FreeBSD"),
+        ("&Iuml;&eth;&icirc;&atilde;&eth;&agrave;&igrave;&igrave;&iacute;&icirc;&aring; &icirc;&aacute;&aring;&ntilde;&iuml;&aring;&divide;&aring;&iacute;&egrave;&aring; Linux &egrave; FreeBSD", "Программное обеспечение Linux и FreeBSD"),
+        ("&Iuml;&eth;&icirc;&atilde;&eth;&agrave;&igrave;&igrave;&egrave;&eth;&icirc;&acirc;&agrave;&iacute;&egrave;&aring; &acirc; *nix", "Программирование в *nix"),
+        ("&Ntilde;&aring;&ograve;&aring;&acirc;&ucirc;&aring; &ograve;&aring;&otilde;&iacute;&icirc;&euml;&icirc;&atilde;&egrave;&egrave;", "Сетевые технологии"),
+        ]
+        for item in cases {
+            let manual = LegacyEntityRepair.decodeLabel(item.raw, encoding: .windows1251, mode: .manual)
+            XCTAssertEqual(manual.text, item.expected, "manual CP1251 label failed: \(item.raw)")
+            XCTAssertTrue(manual.didRepair, item.raw)
+            XCTAssertNotEqual(manual.ordinaryText, item.expected, item.raw)
+        }
+        // Automatic mode corroborated by the mapped locale repairs every label in the batch.
+        let batch = LegacyEntityRepair.decodeLabels(
+            cases.map(\.raw),
+            encoding: .windows1251,
+            mode: .automatic,
+            evidence: LegacyRepairEvidence(localeEncoding: .windows1251)
+        )
+        XCTAssertEqual(batch.texts, cases.map(\.expected))
+        XCTAssertEqual(batch.summary.repairedLabelCount, cases.count)
+        XCTAssertTrue(batch.summary.localeAgrees)
+        XCTAssertTrue(batch.summary.repairApplied)
+
+        // Single-entity Russian function words inside Latin labels ("и", "в", "с", "т.", "д.").
+        XCTAssertEqual(LegacyEntityRepair.decodeLabel("Microsoft Windows 8 &egrave; 8.1", encoding: .windows1251, mode: .manual).text, "Microsoft Windows 8 и 8.1")
+        XCTAssertEqual(LegacyEntityRepair.decodeLabel("Linux &egrave; FreeBSD", encoding: .windows1251, mode: .manual).text, "Linux и FreeBSD")
+        XCTAssertEqual(LegacyEntityRepair.decodeLabel("Programming &acirc; *nix", encoding: .windows1251, mode: .manual).text, "Programming в *nix")
+        XCTAssertEqual(LegacyEntityRepair.decodeLabel("Problems &ntilde; hardware", encoding: .windows1251, mode: .manual).text, "Problems с hardware")
+        XCTAssertEqual(LegacyEntityRepair.decodeLabel("Microsoft Office (Word, Excel, Outlook &egrave; &ograve;.&auml;.)", encoding: .windows1251, mode: .manual).text, "Microsoft Office (Word, Excel, Outlook и т.д.)")
+
+        // A lone literal Latin homoglyph inside a mojibake word does not block repair of its runs.
+        let homoglyph = LegacyEntityRepair.decodeLabel("&Iuml;&eth;&icirc;&ouml;&aring;&ntilde;c&icirc;&eth;&ucirc;", encoding: .windows1251, mode: .manual)
+        XCTAssertEqual(homoglyph.text, "Процесcоры")
+        XCTAssertTrue(homoglyph.didRepair)
+        XCTAssertEqual(homoglyph.repairedRunCount, 2)
+
+        // "&Dstrok;" (U+0110) is outside the Windows-1252/Latin-1 inverse; the lossless
+        // Windows-1250 fallback maps it to byte 0xD0 = CP1251 "Р".
+        let overclocking = LegacyEntityRepair.decodeLabel(
+            "&Dstrok;&agrave;&ccedil;&atilde;&icirc;&iacute;, &icirc;&otilde;&euml;&agrave;&aelig;&auml;&aring;&iacute;&egrave;&aring; &egrave; &igrave;&icirc;&auml;&auml;&egrave;&iacute;&atilde;",
+            encoding: .windows1251,
+            mode: .manual
+        )
+        XCTAssertEqual(overclocking.text, "Разгон, охлаждение и моддинг")
+        XCTAssertTrue(overclocking.didRepair)
+    }
+
+    func testSingleTokenPlausibilityKeepsGenuineAccentsUnderCP1251() {
+        let genuine = [
+            "Caf&eacute;",
+            "Fran&ccedil;ais",
+            "&Eacute;t&eacute;",
+            "na&iuml;ve",
+            "cr&eacute;&eacute;e",
+            "va &agrave; Paris",
+            "A &amp; B",
+            "Very long translated title with entities &eacute; &mdash; and more",
+            "&#1054;&#1073;&#1079;&#1086;&#1088;",
+        ]
+        for raw in genuine {
+            let ordinary = LegacyEntityRepair.expandEntities(raw)
+            let manual = LegacyEntityRepair.decodeLabel(raw, encoding: .windows1251, mode: .manual)
+            XCTAssertEqual(manual.text, ordinary, "genuine text was repaired under CP1251: \(raw) -> \(manual.text)")
+            XCTAssertFalse(manual.didRepair, raw)
+        }
+        XCTAssertEqual(LegacyEntityRepair.expandEntities("cr&eacute;&eacute;e"), "créée")
+        XCTAssertEqual(LegacyEntityRepair.expandEntities("&Eacute;t&eacute;"), "Été")
+
+        // Even in automatic mode with locale agreement and a repairable label in the same batch,
+        // genuine accents and punctuation stay ordinary Unicode.
+        let batch = LegacyEntityRepair.decodeLabels(
+            genuine + ["&Icirc;&aacute;&ccedil;&icirc;&eth;"],
+            encoding: .windows1251,
+            mode: .automatic,
+            evidence: LegacyRepairEvidence(localeEncoding: .windows1251)
+        )
+        XCTAssertEqual(Array(batch.texts.dropLast()), genuine.map { LegacyEntityRepair.expandEntities($0) })
+        XCTAssertEqual(batch.texts.last, "Обзор")
+        XCTAssertEqual(batch.summary.repairedLabelCount, 1)
+        XCTAssertEqual(batch.summary.titleMatchCount, 0)
+    }
+
 }

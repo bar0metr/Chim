@@ -1176,4 +1176,135 @@ final class EncodingTests: XCTestCase {
         }
     }
 
+
+    // MARK: Automatic navigation with an ASCII legacy-entity sitemap under a UTF-8 document hint
+
+    func testAutomaticNavigationUsesLocaleCP1251ForASCIIEntitySitemapUnderUTF8DocumentHint() throws {
+        // Modern CHM layout: UTF-8 pages (declared) + pure-ASCII HTML Help sitemap with CP1251
+        // legacy entities. Locale 0x0419 plus repeated legacy-entity improvement selects CP1251.
+        func utf8Page(title: String, body: String) -> Data {
+            Data("<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n<title>\(title)</title>\n</head>\n<body>\n<h1>\(title)</h1>\n<p>\(body)</p>\n</body>\n</html>\n".utf8)
+        }
+        let samples = [
+            EncodingSample(path: "/index.html", data: utf8Page(title: "OSzone.net — Прощальное сообщение", body: "До свидания")),
+            EncodingSample(path: "/catalog.html", data: utf8Page(title: "Документация OSzone", body: "Каталог")),
+            EncodingSample(path: "/forum.html", data: utf8Page(title: "Компьютерный форум OSzone.net", body: "Форум")),
+            EncodingSample(path: "/subforum/forum-3.html", data: utf8Page(title: "Клиентские ОС Microsoft", body: "Обсуждение")),
+        ]
+        let hints = EncodingHints(systemLocale: 0x0419, archiveLanguageID: 0x0419, defaultTopicPath: "index.html", sitemapPath: "TOC.hhc")
+        let detector = TextEncodingDetector(samples: samples, hints: hints)
+        XCTAssertEqual(detector.automaticDocumentDetection.encoding, .utf8)
+        XCTAssertEqual(detector.automaticDocumentDetection.source, .inBandDeclaration)
+
+        let tocText = #"""
+        <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+        <HTML><BODY>
+        <UL>
+        <LI><OBJECT type="text/sitemap"><param name="Name" value="&Auml;&icirc; &ntilde;&acirc;&egrave;&auml;&agrave;&iacute;&egrave;&yuml;"><param name="Local" value="index.html"></OBJECT>
+        <LI><OBJECT type="text/sitemap"><param name="Name" value="&Auml;&icirc;&ecirc;&oacute;&igrave;&aring;&iacute;&ograve;&agrave;&ouml;&egrave;&yuml; OSzone"><param name="Local" value="catalog.html"></OBJECT>
+        <LI><OBJECT type="text/sitemap"><param name="Name" value="&Ocirc;&icirc;&eth;&oacute;&igrave;"><param name="Local" value="forum.html"></OBJECT>
+        <LI><OBJECT type="text/sitemap"><param name="Name" value="Microsoft Windows 8 &egrave; 8.1"><param name="Local" value="subforum/forum-116.html"></OBJECT>
+        <LI><OBJECT type="text/sitemap"><param name="Name" value="Microsoft Office (Word, Excel, Outlook &egrave; &ograve;.&auml;.)"><param name="Local" value="office.html"></OBJECT>
+        <LI><OBJECT type="text/sitemap"><param name="Name" value="Caf&eacute; &agrave; Paris"><param name="Local" value="cafe.html"></OBJECT>
+        <LI><OBJECT type="text/sitemap"><param name="Name" value="A &amp; B"><param name="Local" value="amp.html"></OBJECT>
+        <LI><OBJECT type="text/sitemap"><param name="Name" value="&#1054;&#1073;&#1079;&#1086;&#1088;"><param name="Local" value="obzor.html"></OBJECT>
+        </UL>
+        </BODY></HTML>
+        """#
+        let tocData = Data(tocText.utf8)
+        XCTAssertFalse(TextDecoder.containsNonASCII(tocData))
+        XCTAssertTrue(HTMLCharsetSniffer.declarations(in: tocData).isEmpty)
+
+        let navSamples = [EncodingSample(path: "/TOC.hhc", data: tocData, kind: .sitemap)]
+        let navigation = detector.detectNavigation(samples: navSamples, navigationSelection: .automatic, documentSelection: .automatic)
+        XCTAssertEqual(navigation.encoding, .windows1251)
+        XCTAssertEqual(navigation.source, .windowsLanguageID)
+        XCTAssertEqual(navigation.confidence, .medium)
+        XCTAssertNil(navigation.hintEncoding)
+        XCTAssertFalse(navigation.reviewedDeclarations)
+        XCTAssertEqual(navigation.selection, .automatic)
+        XCTAssertFalse(navigation.isManualOverride)
+
+        let resource = detector.detectNavigationResource(
+            data: tocData,
+            path: "/TOC.hhc",
+            kind: .sitemap,
+            navigationSelection: .automatic,
+            documentSelection: .automatic,
+            navigationFallback: navigation
+        )
+        XCTAssertEqual(resource.encoding, .windows1251)
+        XCTAssertEqual(resource.source, .inheritedDocumentHint)
+        XCTAssertEqual(resource.hintEncoding, .windows1251)
+
+        let text = try TextDecoder.decodeString(tocData, as: resource.encoding)
+        let expected = [
+            "До свидания",
+            "Документация OSzone",
+            "Форум",
+            "Microsoft Windows 8 и 8.1",
+            "Microsoft Office (Word, Excel, Outlook и т.д.)",
+            "Café à Paris",
+            "A & B",
+            "Обзор",
+        ]
+        let options = SitemapParseOptions(
+            encoding: resource.encoding,
+            mode: .automatic,
+            evidence: LegacyRepairEvidence(localeEncoding: .windows1251, topicTitles: ["До свидания", "Документация OSzone"]),
+            basePath: "/TOC.hhc"
+        )
+        let parsed = HTMLHelpSitemapParser.parseContents(text: text, options: options)
+        XCTAssertTrue(parsed.warnings.isEmpty, "\(parsed.warnings.map(\.message))")
+        XCTAssertTrue(parsed.labelSummary.localeAgrees)
+        XCTAssertTrue(parsed.labelSummary.repairApplied)
+        XCTAssertEqual(parsed.flattenedNodes().map(\.title), expected)
+        XCTAssertEqual(parsed.nodes.map(\.rawTitle), [
+            "&Auml;&icirc; &ntilde;&acirc;&egrave;&auml;&agrave;&iacute;&egrave;&yuml;",
+            "&Auml;&icirc;&ecirc;&oacute;&igrave;&aring;&iacute;&ograve;&agrave;&ouml;&egrave;&yuml; OSzone",
+            "&Ocirc;&icirc;&eth;&oacute;&igrave;",
+            "Microsoft Windows 8 &egrave; 8.1",
+            "Microsoft Office (Word, Excel, Outlook &egrave; &ograve;.&auml;.)",
+            "Caf&eacute; &agrave; Paris",
+            "A &amp; B",
+            "&#1054;&#1073;&#1079;&#1086;&#1088;",
+        ])
+
+        // Negative control: without locale evidence the UTF-8 document hint is inherited and
+        // legacy entities keep their ordinary DOM expansion (no repair without corroboration).
+        let englishDetector = TextEncodingDetector(samples: samples, hints: EncodingHints())
+        let englishNav = englishDetector.detectNavigation(samples: navSamples, navigationSelection: .automatic, documentSelection: .automatic)
+        XCTAssertEqual(englishNav.encoding, .utf8)
+        XCTAssertEqual(englishNav.source, .inheritedDocumentHint)
+        let ordinaryText = try TextDecoder.decodeString(tocData, as: englishNav.encoding)
+        let ordinary = HTMLHelpSitemapParser.parseContents(
+            text: ordinaryText,
+            options: SitemapParseOptions(encoding: englishNav.encoding, mode: .automatic, evidence: LegacyRepairEvidence())
+        )
+        XCTAssertEqual(ordinary.flattenedNodes().first?.title, "Äî ñâèäàíèÿ")
+        XCTAssertFalse(ordinary.labelSummary.repairApplied)
+
+        // Manual Contents & Index selection stays manual and repairs the same real labels.
+        let manualNav = detector.detectNavigation(samples: navSamples, navigationSelection: .windows1251, documentSelection: .automatic)
+        XCTAssertEqual(manualNav.encoding, .windows1251)
+        XCTAssertEqual(manualNav.source, .manualSelection)
+        let manualText = try TextDecoder.decodeString(tocData, as: manualNav.encoding)
+        let manual = HTMLHelpSitemapParser.parseContents(
+            text: manualText,
+            options: SitemapParseOptions(encoding: manualNav.encoding, mode: .manual, evidence: LegacyRepairEvidence())
+        )
+        XCTAssertEqual(manual.flattenedNodes().map(\.title), expected)
+
+        // A single eligible run is not "repeated improvement": a one-label sitemap does not
+        // override the UTF-8 document hint on locale alone.
+        let single = #"<UL><LI><OBJECT type="text/sitemap"><param name="Name" value="&Ocirc;&icirc;&eth;&oacute;&igrave;"><param name="Local" value="forum.html"></OBJECT></UL>"#
+        let singleNav = detector.detectNavigation(
+            samples: [EncodingSample(path: "/one.hhc", data: Data(single.utf8), kind: .sitemap)],
+            navigationSelection: .automatic,
+            documentSelection: .automatic
+        )
+        XCTAssertEqual(singleNav.encoding, .utf8)
+        XCTAssertEqual(singleNav.source, .inheritedDocumentHint)
+    }
+
 }

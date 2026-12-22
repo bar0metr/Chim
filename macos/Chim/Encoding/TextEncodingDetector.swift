@@ -331,9 +331,21 @@ public struct TextEncodingDetector: Sendable {
                 reviewed: navEvidence.anyDeclarationReconsidered
             )
         }
-        if !navEvidence.anyNonASCII, documentHint.isASCIICompatible {
-            // ASCII-only nav resources carry no charset evidence: inherit the document hint.
-            return makeResult(documentHint, source: .inheritedDocumentHint, confidence: .low, hint: documentHint)
+        if !navEvidence.anyNonASCII {
+            // ASCII-only navigation resources carry no byte-level charset evidence. HTML Help
+            // sitemaps, however, store legacy CP1251 labels as ASCII HTML entities. When the
+            // document pages themselves are UTF-8 (common for modern CHMs) inheriting the
+            // document hint would leave those labels as Latin-1 mojibake. The mapped Windows
+            // language ID plus repeated eligible legacy-entity improvement is independent
+            // evidence for the locale code page, so prefer it over a different ASCII hint.
+            if let locale = navEvidence.localeEncoding, locale.isASCIICompatible, locale != documentHint,
+               hasRepeatedLegacyEntityEvidence(samples: navigationSamples, encoding: locale) {
+                return makeResult(locale, source: .windowsLanguageID, confidence: .medium, hint: nil, reviewed: false)
+            }
+            // Otherwise ASCII-only nav resources carry no charset evidence: inherit the document hint.
+            if documentHint.isASCIICompatible {
+                return makeResult(documentHint, source: .inheritedDocumentHint, confidence: .low, hint: documentHint)
+            }
         }
         if let locale = navEvidence.localeEncoding {
             return makeResult(locale, source: .windowsLanguageID, confidence: .medium)
@@ -446,6 +458,22 @@ public struct TextEncodingDetector: Sendable {
         if let locale = hints.systemLocale, let e = Self.encodingForWindowsLanguageID(locale) { return e }
         if let archive = hints.archiveLanguageID, let e = Self.encodingForWindowsLanguageID(archive) { return e }
         return nil
+    }
+
+    /// True when pure-ASCII navigation resources contain at least two eligible HTML Help legacy
+    /// entity runs under `encoding` (the "repeated improvement across labels" corroboration).
+    /// Uses the same eligibility rules as `LegacyEntityRepair` in manual mode purely to count
+    /// runs; no decoded text is surfaced from here.
+    private func hasRepeatedLegacyEntityEvidence(samples: [EncodingSample], encoding: TextEncodingID) -> Bool {
+        var repairedRuns = 0
+        for sample in samples where !sample.data.isEmpty {
+            guard !TextDecoder.containsNonASCII(sample.data) else { continue }
+            let ascii = String(decoding: sample.data, as: UTF8.self)
+            let probe = LegacyEntityRepair.decodeLabel(ascii, encoding: encoding, mode: .manual)
+            repairedRuns += probe.repairedRunCount
+            if repairedRuns >= 2 { return true }
+        }
+        return false
     }
 
     // MARK: Decision helpers
