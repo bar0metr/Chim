@@ -40,8 +40,10 @@ private struct ReaderRootInstallers: ViewModifier {
                 ReaderWindowRouter.shared.route(urls: [url])
             }
             .onAppear {
-                ReaderWindowRouter.shared.installOpenWindowHandler { launch in
-                    openWindow(id: ReaderWindowRouter.windowGroupID, value: launch)
+                ReaderWindowRouter.shared.installOpenWindowHandler {
+                    // Always open a plain welcome window. The router presents
+                    // its queued launch into this window when it registers.
+                    openWindow(id: ReaderWindowRouter.windowGroupID)
                 }
             }
     }

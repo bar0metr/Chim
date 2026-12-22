@@ -205,6 +205,14 @@ final class ReaderWindowCoordinator: ReaderWindowPresenting {
         attachedWindow?.makeKeyAndOrderFront(nil)
     }
 
+    /// A pristine window created beyond the router's request: close it so the
+    /// user never sees an extra empty window next to the one they opened.
+    func dismissUnrequestedWelcome() {
+        guard !isClosed else { return }
+        close()
+        attachedWindow?.close()
+    }
+
     /// Router hands a file to a pristine welcome window.
     func presentFile(at url: URL) {
         discardFailedDocumentForReplacement()
@@ -309,7 +317,10 @@ final class ReaderWindowCoordinator: ReaderWindowPresenting {
         Task { @MainActor [weak self] in
             guard let self, !self.isClosed else { return }
             self.router.register(self)
+            // The router closes unrequested stray windows during register.
+            guard !self.isClosed else { return }
             self.router.presenterDidAttach(self)
+            guard !self.isClosed else { return }
             self.start()
         }
     }

@@ -43,7 +43,8 @@ final class AppStateTests: XCTestCase {
     }
 
     private final class LaunchRecorder {
-        var launches: [DocumentLaunch] = []
+        /// Number of fresh windows the router asked SwiftUI to open.
+        var openWindowCalls = 0
     }
 
     private final class FakePresenter: ReaderWindowPresenting {
@@ -54,10 +55,12 @@ final class AppStateTests: XCTestCase {
         var presentedURLs: [URL] = []
         var presentedLaunches: [DocumentLaunch] = []
         var focusCount = 0
+        var dismissCount = 0
 
-        init(presentedPath: String? = nil) {
+        init(presentedPath: String? = nil, attached: Bool = true) {
             self.presentedPath = presentedPath
             self.isPristineWelcome = presentedPath == nil
+            self.isWindowAttached = attached
         }
 
         func presentFile(at url: URL) {
@@ -76,6 +79,10 @@ final class AppStateTests: XCTestCase {
 
         func focusWindow() {
             focusCount += 1
+        }
+
+        func dismissUnrequestedWelcome() {
+            dismissCount += 1
         }
     }
 
@@ -289,7 +296,7 @@ final class AppStateTests: XCTestCase {
         let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
         let router = ReaderWindowRouter(recents: recents)
         let recorder = LaunchRecorder()
-        router.installOpenWindowHandler { launch in recorder.launches.append(launch) }
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
         let welcome = FakePresenter()
         router.register(welcome)
 
@@ -297,7 +304,7 @@ final class AppStateTests: XCTestCase {
         router.route(urls: [book])
 
         XCTAssertEqual(welcome.presentedURLs.map(\.lastPathComponent), ["Guide.chm"])
-        XCTAssertTrue(recorder.launches.isEmpty)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
         XCTAssertFalse(welcome.isPristineWelcome)
 
         // The session grant is queued for the receiving window.
@@ -311,7 +318,7 @@ final class AppStateTests: XCTestCase {
         let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
         let router = ReaderWindowRouter(recents: recents)
         let recorder = LaunchRecorder()
-        router.installOpenWindowHandler { launch in recorder.launches.append(launch) }
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
         let book = URL(fileURLWithPath: "/tmp/chim-router/Guide.chm")
         let existing = FakePresenter(presentedPath: RecentDocumentsStore.canonicalPath(for: book))
         existing.isPristineWelcome = false
@@ -321,42 +328,405 @@ final class AppStateTests: XCTestCase {
 
         XCTAssertEqual(existing.focusCount, 1)
         XCTAssertTrue(existing.presentedURLs.isEmpty)
-        XCTAssertTrue(recorder.launches.isEmpty)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
         XCTAssertNil(router.takeSessionOpen(forPath: RecentDocumentsStore.canonicalPath(for: book)))
     }
 
-    func testRouteWithoutWindowsOpensOneWindowPerNewFileAndDeduplicatesPending() {
+    func testRunningAppWithNoWindowsRequestsOneWindowPerNewFileAndDeduplicatesPending() {
         let defaults = makeDefaults()
         let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
         let router = ReaderWindowRouter(recents: recents)
         let recorder = LaunchRecorder()
-        router.installOpenWindowHandler { launch in recorder.launches.append(launch) }
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        // The app ran before and all its windows were closed: startup queueing
+        // no longer applies, but each launch still gets one fresh window.
+        let earlierWindow = FakePresenter()
+        router.register(earlierWindow)
+        router.unregister(earlierWindow)
 
         let first = URL(fileURLWithPath: "/tmp/chim-router/First.chm")
         let second = URL(fileURLWithPath: "/tmp/chim-router/Second.chm")
         router.route(urls: [first, second, first, first])
 
-        XCTAssertEqual(recorder.launches.map(\.fileName), ["First.chm", "Second.chm"])
-        XCTAssertEqual(recorder.launches.map(\.kind), [.file, .file])
+        XCTAssertEqual(recorder.openWindowCalls, 2)
 
-        // A repeated request while the windows are still appearing must not
-        // schedule duplicates.
+        // Repeated requests while the requested windows are still appearing
+        // must not ask SwiftUI for more windows.
         router.route(urls: [first, second])
-        XCTAssertEqual(recorder.launches.count, 2)
+        XCTAssertEqual(recorder.openWindowCalls, 2)
+
+        // The two requested plain windows, once they register, receive the two
+        // files in FIFO order and nothing else is requested.
+        let firstWindow = FakePresenter()
+        router.register(firstWindow)
+        let secondWindow = FakePresenter()
+        router.register(secondWindow)
+        XCTAssertEqual(firstWindow.presentedLaunches.map(\.fileName), ["First.chm"])
+        XCTAssertEqual(secondWindow.presentedLaunches.map(\.fileName), ["Second.chm"])
+        XCTAssertEqual(recorder.openWindowCalls, 2)
+
+        // Each request also emits a stray extra welcome on macOS 27; both are
+        // dismissed without touching the requested windows.
+        let strayA = FakePresenter()
+        router.register(strayA)
+        let strayB = FakePresenter()
+        router.register(strayB)
+        XCTAssertEqual(strayA.dismissCount, 1)
+        XCTAssertEqual(strayB.dismissCount, 1)
+        XCTAssertTrue(strayA.presentedLaunches.isEmpty)
+        XCTAssertTrue(strayB.presentedLaunches.isEmpty)
+        XCTAssertEqual(recorder.openWindowCalls, 2)
+
+        // Only the two kept windows are live: reopening either file focuses
+        // its window instead of requesting another one.
+        router.route(urls: [first, second])
+        XCTAssertEqual(firstWindow.focusCount, 1)
+        XCTAssertEqual(secondWindow.focusCount, 1)
+        XCTAssertEqual(recorder.openWindowCalls, 2)
     }
+
+    // MARK: - Cold launch (Finder / Open With) routing
+
+    func testColdLaunchFileEventBeforeHandlerQuarantinesLaunchUntilFirstWindowRegisters() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+        let book = URL(fileURLWithPath: "/tmp/chim-router/Cold.chm")
+
+        // The open event arrives before SwiftUI created its initial window.
+        router.route(urls: [book])
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+
+        // Ordering A: the first window's onAppear installs the openWindow
+        // action before its window probe registers the presenter. Installing
+        // the handler must not spawn a second window for the queued file.
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+
+        let welcome = FakePresenter()
+        router.register(welcome)
+        router.presenterDidAttach(welcome)
+
+        XCTAssertEqual(welcome.presentedLaunches.map(\.kind), [.file])
+        XCTAssertEqual(welcome.presentedLaunches.map(\.fileName), ["Cold.chm"])
+        XCTAssertEqual(welcome.presentedPath, RecentDocumentsStore.canonicalPath(for: book))
+        XCTAssertTrue(welcome.presentedURLs.isEmpty)
+        XCTAssertFalse(welcome.isPristineWelcome)
+        XCTAssertEqual(recorder.openWindowCalls, 0, "the initial welcome window must receive the file")
+
+        // The queued path is no longer pending: a duplicate open event only
+        // focuses the window that now shows the file.
+        router.route(urls: [book])
+        XCTAssertEqual(welcome.focusCount, 1)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+        XCTAssertTrue(welcome.presentedLaunches.count == 1)
+    }
+
+    func testColdLaunchFileEventBeforeHandlerInstallsFlushesWhenFirstWindowRegisters() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+        let book = URL(fileURLWithPath: "/tmp/chim-router/Late.chm")
+
+        router.route(urls: [book])
+
+        // Ordering B: the window registers and attaches before onAppear
+        // installs the openWindow handler.
+        let welcome = FakePresenter()
+        router.register(welcome)
+        router.presenterDidAttach(welcome)
+        XCTAssertTrue(welcome.presentedLaunches.isEmpty)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+
+        XCTAssertEqual(welcome.presentedLaunches.map(\.kind), [.file])
+        XCTAssertEqual(welcome.presentedLaunches.map(\.fileName), ["Late.chm"])
+        XCTAssertEqual(welcome.presentedPath, RecentDocumentsStore.canonicalPath(for: book))
+        XCTAssertFalse(welcome.isPristineWelcome)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+    }
+
+    func testColdLaunchTwoFilesReuseWelcomeForFirstAndRequestOneNewWindowForSecond() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+        let first = URL(fileURLWithPath: "/tmp/chim-router/First.chm")
+        let second = URL(fileURLWithPath: "/tmp/chim-router/Second.chm")
+
+        router.route(urls: [first, second, first])
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        let welcome = FakePresenter()
+        router.register(welcome)
+        router.presenterDidAttach(welcome)
+
+        XCTAssertEqual(welcome.presentedLaunches.map(\.fileName), ["First.chm"])
+        XCTAssertEqual(welcome.presentedPath, RecentDocumentsStore.canonicalPath(for: first))
+        XCTAssertEqual(recorder.openWindowCalls, 1, "only the second file needs a fresh window")
+        XCTAssertEqual(welcome.presentedLaunches.count, 1)
+
+        // The requested plain window is paired with the second queued file.
+        let secondWindow = FakePresenter()
+        router.register(secondWindow)
+        router.presenterDidAttach(secondWindow)
+        XCTAssertEqual(secondWindow.presentedLaunches.map(\.kind), [.file])
+        XCTAssertEqual(secondWindow.presentedLaunches.map(\.fileName), ["Second.chm"])
+        XCTAssertEqual(secondWindow.presentedPath, RecentDocumentsStore.canonicalPath(for: second))
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+
+        // macOS 27 also emits a stray pristine welcome for that request; it is
+        // dismissed immediately and never becomes a live window.
+        let strayWelcome = FakePresenter()
+        router.register(strayWelcome)
+        XCTAssertEqual(strayWelcome.dismissCount, 1)
+        XCTAssertTrue(strayWelcome.presentedLaunches.isEmpty)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+
+        // Only the first two windows are live: reopening the second file
+        // focuses the window that received it.
+        router.route(urls: [second])
+        XCTAssertEqual(secondWindow.focusCount, 1)
+        XCTAssertEqual(strayWelcome.focusCount, 0)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+    }
+
+    func testSecondOpenEventBeforeInitialWindowRegistersStillQueuesBehindFirst() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+        let first = URL(fileURLWithPath: "/tmp/chim-router/One.chm")
+        let second = URL(fileURLWithPath: "/tmp/chim-router/Two.chm")
+
+        router.route(urls: [first])
+        // The handler is installed, but the initial window has not registered
+        // yet: a second open event must still queue instead of opening a
+        // window of its own.
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        router.route(urls: [second])
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+
+        let welcome = FakePresenter()
+        router.register(welcome)
+        router.presenterDidAttach(welcome)
+
+        XCTAssertEqual(welcome.presentedLaunches.map(\.fileName), ["One.chm"])
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+        XCTAssertTrue(welcome.presentedURLs.isEmpty)
+
+        let secondWindow = FakePresenter()
+        router.register(secondWindow)
+        XCTAssertEqual(secondWindow.presentedLaunches.map(\.fileName), ["Two.chm"])
+        let strayWelcome = FakePresenter()
+        router.register(strayWelcome)
+        XCTAssertEqual(strayWelcome.dismissCount, 1)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+    }
+
+    func testColdLaunchRejectedFileReusesInitialWelcomeWindow() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+
+        router.route(urls: [URL(fileURLWithPath: "/tmp/chim-router/notes.txt")])
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        let welcome = FakePresenter()
+        router.register(welcome)
+        router.presenterDidAttach(welcome)
+
+        XCTAssertEqual(welcome.presentedLaunches.map(\.kind), [.unsupportedFile])
+        XCTAssertEqual(welcome.presentedLaunches.map(\.fileName), ["notes.txt"])
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+    }
+
+    func testNormalLaunchShowsOnlyTheDefaultWelcomeWindow() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        let welcome = FakePresenter()
+        router.register(welcome)
+        router.presenterDidAttach(welcome)
+
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+        XCTAssertTrue(welcome.presentedLaunches.isEmpty)
+        XCTAssertTrue(welcome.presentedURLs.isEmpty)
+        XCTAssertTrue(welcome.isPristineWelcome)
+        XCTAssertEqual(welcome.dismissCount, 0, "the automatic initial window is legitimate")
+
+        // Any further unrequested welcome registration at startup is stray.
+        let strayWelcome = FakePresenter()
+        router.register(strayWelcome)
+        XCTAssertEqual(strayWelcome.dismissCount, 1)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+    }
+
+    func testQueuedNewWindowRequestDuringStartupDoesNotDuplicateInitialWelcome() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+
+        router.newWindow()
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        let welcome = FakePresenter()
+        router.register(welcome)
+        router.presenterDidAttach(welcome)
+
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+        XCTAssertTrue(welcome.isPristineWelcome)
+    }
+
+    // MARK: - Later opens and explicit New Window
+
+    func testLaterOpenWhileReaderWindowIsOpenRequestsOneWindowAndPairsItWithSecondFile() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        let attached = FakePresenter()
+        router.register(attached)
+        router.presenterDidAttach(attached)
+
+        let first = URL(fileURLWithPath: "/tmp/chim-router/First.chm")
+        let second = URL(fileURLWithPath: "/tmp/chim-router/Second.chm")
+        router.route(urls: [first])
+        XCTAssertEqual(attached.presentedURLs.map(\.lastPathComponent), ["First.chm"])
+        XCTAssertFalse(attached.isPristineWelcome)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+
+        router.route(urls: [second])
+        XCTAssertEqual(recorder.openWindowCalls, 1, "one later open asks for exactly one fresh window")
+        XCTAssertEqual(attached.presentedURLs.map(\.lastPathComponent), ["First.chm"], "existing reader window is untouched")
+
+        // While the requested window is still being created, installing the
+        // new window's handler and attaching must not request another window.
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+
+        let secondWindow = FakePresenter()
+        router.register(secondWindow)
+        router.presenterDidAttach(secondWindow)
+
+        XCTAssertEqual(secondWindow.presentedLaunches.map(\.kind), [.file])
+        XCTAssertEqual(secondWindow.presentedLaunches.map(\.fileName), ["Second.chm"])
+        XCTAssertEqual(secondWindow.presentedLaunches.first?.filePath, RecentDocumentsStore.canonicalPath(for: second))
+        XCTAssertEqual(recorder.openWindowCalls, 1, "registration must not request another window")
+        XCTAssertFalse(secondWindow.isPristineWelcome)
+
+        // One request, two welcome registrations: the extra pristine window
+        // SwiftUI adds is closed, and the requested file stays in one window.
+        let strayWelcome = FakePresenter()
+        router.register(strayWelcome)
+        XCTAssertEqual(strayWelcome.dismissCount, 1)
+        XCTAssertTrue(strayWelcome.presentedLaunches.isEmpty)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+
+        // A duplicate open focuses the kept window and creates nothing.
+        router.route(urls: [second])
+        XCTAssertEqual(secondWindow.focusCount, 1)
+        XCTAssertEqual(attached.focusCount, 0)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+    }
+
+    func testAfterAllWindowsClosedLaterOpenRequestsOneWindowAndPresentsFileOnRegister() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        let welcome = FakePresenter()
+        router.register(welcome)
+        router.presenterDidAttach(welcome)
+        router.unregister(welcome)
+
+        let book = URL(fileURLWithPath: "/tmp/chim-router/Later.chm")
+        router.route(urls: [book])
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+
+        let later = FakePresenter()
+        router.register(later)
+
+        XCTAssertEqual(later.presentedLaunches.map(\.kind), [.file])
+        XCTAssertEqual(later.presentedLaunches.map(\.fileName), ["Later.chm"])
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+
+        let strayWelcome = FakePresenter()
+        router.register(strayWelcome)
+        XCTAssertEqual(strayWelcome.dismissCount, 1)
+        XCTAssertEqual(later.dismissCount, 0)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+    }
+
+    func testExplicitNewWindowWhileRunningRequestsOnePlainWelcomeWindow() {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        let attached = FakePresenter()
+        router.register(attached)
+        router.presenterDidAttach(attached)
+        router.route(urls: [URL(fileURLWithPath: "/tmp/chim-router/First.chm")])
+        XCTAssertFalse(attached.isPristineWelcome)
+
+        router.newWindow()
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+
+        let newEmpty = FakePresenter()
+        router.register(newEmpty)
+        router.presenterDidAttach(newEmpty)
+
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+        XCTAssertTrue(newEmpty.presentedLaunches.isEmpty)
+        XCTAssertTrue(newEmpty.isPristineWelcome)
+        XCTAssertEqual(newEmpty.dismissCount, 0, "the first window answers New Window")
+        XCTAssertEqual(attached.presentedURLs.map(\.lastPathComponent), ["First.chm"])
+
+        // The stray companion window of the same request is dismissed, so the
+        // explicit New Window command leaves exactly one empty window.
+        let strayWelcome = FakePresenter()
+        router.register(strayWelcome)
+        XCTAssertEqual(strayWelcome.dismissCount, 1)
+        XCTAssertTrue(strayWelcome.presentedLaunches.isEmpty)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+        XCTAssertTrue(newEmpty.isPristineWelcome)
+    }
+
+    // MARK: - Rejections, recents
 
     func testRouteDeliversRejectedFilesToErrorWindows() {
         let defaults = makeDefaults()
         let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
         let router = ReaderWindowRouter(recents: recents)
         let recorder = LaunchRecorder()
-        router.installOpenWindowHandler { launch in recorder.launches.append(launch) }
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        // The app is already running with zero windows.
+        let earlierWindow = FakePresenter()
+        router.register(earlierWindow)
+        router.unregister(earlierWindow)
 
         router.route(urls: [URL(fileURLWithPath: "/tmp/chim-router/readme.txt"), URL(string: "https://example.com")!])
+        XCTAssertEqual(recorder.openWindowCalls, 1)
 
-        XCTAssertEqual(recorder.launches.count, 1)
-        XCTAssertEqual(recorder.launches.first?.kind, .unsupportedFile)
-        XCTAssertEqual(recorder.launches.first?.fileName, "readme.txt")
+        let errorWindow = FakePresenter()
+        router.register(errorWindow)
+        XCTAssertEqual(errorWindow.presentedLaunches.count, 1)
+        XCTAssertEqual(errorWindow.presentedLaunches.first?.kind, .unsupportedFile)
+        XCTAssertEqual(errorWindow.presentedLaunches.first?.fileName, "readme.txt")
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+
+        let strayWelcome = FakePresenter()
+        router.register(strayWelcome)
+        XCTAssertEqual(strayWelcome.dismissCount, 1)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
     }
 
     func testRejectedFileReusesPristineWelcomeWindow() {
@@ -364,7 +734,7 @@ final class AppStateTests: XCTestCase {
         let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
         let router = ReaderWindowRouter(recents: recents)
         let recorder = LaunchRecorder()
-        router.installOpenWindowHandler { launch in recorder.launches.append(launch) }
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
         let welcome = FakePresenter()
         router.register(welcome)
 
@@ -372,7 +742,7 @@ final class AppStateTests: XCTestCase {
 
         XCTAssertEqual(welcome.presentedLaunches.count, 1)
         XCTAssertEqual(welcome.presentedLaunches.first?.kind, .unsupportedFile)
-        XCTAssertTrue(recorder.launches.isEmpty)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
     }
 
     func testOpenRecentTransfersResolvedGrantToWindow() throws {
@@ -386,7 +756,7 @@ final class AppStateTests: XCTestCase {
 
         let router = ReaderWindowRouter(recents: recents)
         let recorder = LaunchRecorder()
-        router.installOpenWindowHandler { launch in recorder.launches.append(launch) }
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
         let welcome = FakePresenter()
         router.register(welcome)
 
@@ -394,7 +764,7 @@ final class AppStateTests: XCTestCase {
 
         XCTAssertEqual(welcome.presentedURLs.count, 1)
         XCTAssertEqual(RecentDocumentsStore.canonicalPath(for: welcome.presentedURLs[0]), RecentDocumentsStore.canonicalPath(for: book))
-        XCTAssertTrue(recorder.launches.isEmpty)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
         let grant = router.takeSessionOpen(forPath: RecentDocumentsStore.canonicalPath(for: book))
         XCTAssertEqual(grant?.url.path, welcome.presentedURLs[0].path)
         if let grant, grant.ownsSecurityScope { grant.url.stopAccessingSecurityScopedResource() }
@@ -405,7 +775,11 @@ final class AppStateTests: XCTestCase {
         let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
         let router = ReaderWindowRouter(recents: recents)
         let recorder = LaunchRecorder()
-        router.installOpenWindowHandler { launch in recorder.launches.append(launch) }
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        // The app is already running with zero windows.
+        let earlierWindow = FakePresenter()
+        router.register(earlierWindow)
+        router.unregister(earlierWindow)
         let broken = RecentDocument(
             filePath: "/tmp/chim-router/Gone.chm",
             fileName: "Gone.chm",
@@ -414,10 +788,51 @@ final class AppStateTests: XCTestCase {
             lastOpened: Date())
 
         router.openRecent(broken)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
 
-        XCTAssertEqual(recorder.launches.count, 1)
-        XCTAssertEqual(recorder.launches.first?.kind, .unavailableRecent)
-        XCTAssertEqual(recorder.launches.first?.fileName, "Gone.chm")
+        let errorWindow = FakePresenter()
+        router.register(errorWindow)
+        XCTAssertEqual(errorWindow.presentedLaunches.count, 1)
+        XCTAssertEqual(errorWindow.presentedLaunches.first?.kind, .unavailableRecent)
+        XCTAssertEqual(errorWindow.presentedLaunches.first?.fileName, "Gone.chm")
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+
+        let strayWelcome = FakePresenter()
+        router.register(strayWelcome)
+        XCTAssertEqual(strayWelcome.dismissCount, 1)
+        XCTAssertEqual(recorder.openWindowCalls, 1)
+    }
+
+    func testOpenRecentAtStartupIsPresentedIntoInitialWelcomeWindow() throws {
+        let defaults = makeDefaults()
+        let recents = RecentDocumentsStore(defaults: defaults, storageKey: "test.recents")
+        let directory = try makeTempDirectory()
+        let book = directory.appendingPathComponent("Startup.chm")
+        try Data("startup".utf8).write(to: book)
+        XCTAssertTrue(recents.record(url: book))
+        let entry = try XCTUnwrap(recents.entries.first)
+
+        let router = ReaderWindowRouter(recents: recents)
+        let recorder = LaunchRecorder()
+        router.installOpenWindowHandler { recorder.openWindowCalls += 1 }
+        router.openRecent(entry)
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+
+        let welcome = FakePresenter()
+        router.register(welcome)
+        router.presenterDidAttach(welcome)
+
+        XCTAssertEqual(welcome.presentedLaunches.map(\.kind), [.file])
+        XCTAssertEqual(welcome.presentedLaunches.map(\.fileName), ["Startup.chm"])
+        XCTAssertEqual(welcome.presentedPath, RecentDocumentsStore.canonicalPath(for: book))
+        XCTAssertEqual(recorder.openWindowCalls, 0)
+
+        let grant = router.takeSessionOpen(forPath: RecentDocumentsStore.canonicalPath(for: book))
+        XCTAssertNotNil(grant)
+        XCTAssertEqual(
+            grant.map { RecentDocumentsStore.canonicalPath(for: $0.url) },
+            RecentDocumentsStore.canonicalPath(for: book))
+        if let grant, grant.ownsSecurityScope { grant.url.stopAccessingSecurityScopedResource() }
     }
 
     func testMenuBarRelaySignalsDocumentStateChanges() {

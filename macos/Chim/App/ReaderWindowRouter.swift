@@ -25,14 +25,20 @@ protocol ReaderWindowPresenting: AnyObject {
     func presentFile(at url: URL)
     func present(_ launch: DocumentLaunch)
     func focusWindow()
+    /// Closes a pristine window SwiftUI created beyond what the router asked
+    /// for (a stray extra welcome window on macOS 27).
+    func dismissUnrequestedWelcome()
 }
 
 /// Routes every file-open source to exactly one native document window.
 ///
-/// SwiftUI creates windows through `WindowGroup(for: DocumentLaunch.self)`;
-/// this router captures the `openWindow` action and keeps a weak registry of
-/// live windows so that a file that is already open is focused instead of
-/// duplicated, and a pristine welcome window is reused for the first open.
+/// Every SwiftUI window starts as a plain welcome window owned by the router.
+/// A launch that arrives while a pristine welcome window is attached is
+/// presented into that window. Launches that arrive earlier (Finder cold
+/// launch) wait until the initial window registers, and later launches are
+/// paired one-to-one with newly requested plain windows. This avoids relying
+/// on `openWindow(id:value:)`, which on macOS 27 can create both a default
+/// welcome window and a value window for a single request.
 @MainActor
 @Observable
 final class ReaderWindowRouter {
@@ -45,17 +51,27 @@ final class ReaderWindowRouter {
 
     private let recents: RecentDocumentsStore
     private var presenters: [WeakPresenter] = []
+    /// Launches waiting for a pristine welcome window. One launch is consumed
+    /// per window that registers.
     private var pendingLaunches: [DocumentLaunch] = []
     private var sessionOpens: [String: SessionOpen] = [:]
     private var pendingPaths: Set<String> = []
+    /// True once a window of this process registered for the first time.
+    /// Launches that arrive earlier (Finder cold launch) belong to the
+    /// initial SwiftUI window, which may not have reported itself yet.
+    @ObservationIgnored private var hasRegisteredFirstPresenter = false
+    /// Number of fresh windows requested through ``openWindowHandler`` that
+    /// have not registered yet. Keeps repeated flushes from requesting more
+    /// than one window for the same queued launch.
+    @ObservationIgnored private var pendingWindowRequests = 0
     /// Bumped when the set of live reader windows changes, so title-bar
     /// disambiguation re-evaluates in the other windows.
     private(set) var windowRevision = 0
 
-    /// Installed by the first reader root that appears. The closure stays
-    /// valid for the lifetime of the process, so it also opens windows after
-    /// every window was closed.
-    @ObservationIgnored private var openWindowHandler: ((DocumentLaunch) -> Void)?
+    /// Installed by every reader root's `onAppear`. Opens one additional plain
+    /// welcome window; the closure stays valid for the lifetime of the
+    /// process, including after every window was closed.
+    @ObservationIgnored private var openWindowHandler: (() -> Void)?
 
     init(recents: RecentDocumentsStore = .shared) {
         self.recents = recents
@@ -63,16 +79,29 @@ final class ReaderWindowRouter {
 
     // MARK: - Window registry
 
-    func installOpenWindowHandler(_ handler: @escaping @MainActor (DocumentLaunch) -> Void) {
-        openWindowHandler = { launch in handler(launch) }
-        flushPendingLaunches()
+    func installOpenWindowHandler(_ handler: @escaping @MainActor () -> Void) {
+        openWindowHandler = { handler() }
+        processPendingLaunches()
     }
 
     func register(_ presenter: any ReaderWindowPresenting) {
+        let isFirstRegistration = !hasRegisteredFirstPresenter
+        if !isFirstRegistration, pendingWindowRequests == 0, pendingLaunches.isEmpty,
+           presenter.isPristineWelcome {
+            // Programmatic window creation on macOS 27 also emits an extra
+            // pristine welcome window. Nothing is waiting for it: close it
+            // instead of keeping an empty stray window around.
+            presenter.dismissUnrequestedWelcome()
+            return
+        }
         presenters.removeAll { $0.value == nil || $0.value === presenter }
         presenters.append(WeakPresenter(value: presenter))
+        hasRegisteredFirstPresenter = true
+        if pendingWindowRequests > 0 {
+            pendingWindowRequests -= 1
+        }
         windowRevision += 1
-        flushPendingLaunches()
+        processPendingLaunches()
     }
 
     func unregister(_ presenter: any ReaderWindowPresenting) {
@@ -103,6 +132,12 @@ final class ReaderWindowRouter {
     /// Transfers the session's grant for `path` to the calling window, if any.
     func takeSessionOpen(forPath path: String) -> SessionOpen? {
         sessionOpens.removeValue(forKey: path)
+    }
+
+    private func releaseSessionOpen(forPath path: String) {
+        if let open = sessionOpens.removeValue(forKey: path), open.ownsSecurityScope {
+            open.url.stopAccessingSecurityScopedResource()
+        }
     }
 
     // MARK: - Opening
@@ -144,13 +179,19 @@ final class ReaderWindowRouter {
         recents.record(url: url)
     }
 
+    /// Focuses an attached window that already presents `path`.
+    private func focusIfOpen(path: String) -> Bool {
+        guard let existing = livePresenters.first(where: { $0.presentedPath == path && $0.isWindowAttached }) else {
+            return false
+        }
+        releaseSessionOpen(forPath: path)
+        existing.focusWindow()
+        return true
+    }
+
     private func openFile(at url: URL) {
         let path = RecentDocumentsStore.canonicalPath(for: url)
-        if let existing = livePresenters.first(where: { $0.presentedPath == path && $0.isWindowAttached }) {
-            sessionOpens.removeValue(forKey: path)
-            existing.focusWindow()
-            return
-        }
+        if focusIfOpen(path: path) { return }
         // A window created earlier in this turn has not appeared yet; let it
         // receive the file instead of opening a duplicate.
         if pendingPaths.contains(path) || livePresenters.contains(where: { $0.presentedPath == path }) {
@@ -169,11 +210,7 @@ final class ReaderWindowRouter {
         case .file, .missingFile, .unavailableRecent:
             if let path = launch.filePath {
                 let canonical = RecentDocumentsStore.canonicalPath(for: URL(fileURLWithPath: path))
-                if let existing = livePresenters.first(where: { $0.presentedPath == canonical && $0.isWindowAttached }) {
-                    sessionOpens.removeValue(forKey: canonical)
-                    existing.focusWindow()
-                    return
-                }
+                if focusIfOpen(path: canonical) { return }
                 if pendingPaths.contains(canonical) { return }
                 if let welcome = welcomePresenter() {
                     welcome.present(launch)
@@ -193,34 +230,45 @@ final class ReaderWindowRouter {
         }
     }
 
+    /// Queues a launch for the next pristine window and makes sure windows are
+    /// requested for launches that cannot be paired yet.
     private func enqueueOrOpen(_ launch: DocumentLaunch) {
-        guard let openWindowHandler else {
-            pendingLaunches.append(launch)
-            return
-        }
-        openWindowHandler(launch)
+        pendingLaunches.append(launch)
+        processPendingLaunches()
     }
 
-    private func flushPendingLaunches() {
-        guard openWindowHandler != nil, !pendingLaunches.isEmpty else { return }
-        let queued = pendingLaunches
-        pendingLaunches.removeAll()
-        for launch in queued {
-            if let path = launch.filePath {
-                if livePresenters.contains(where: { $0.presentedPath == path && $0.isWindowAttached }) {
-                    pendingPaths.remove(path)
-                    continue
-                }
-                if let welcome = welcomePresenter() {
-                    pendingPaths.remove(path)
-                    welcome.present(launch)
-                    continue
-                }
-            } else if launch.kind == .unsupportedFile, let welcome = welcomePresenter() {
-                welcome.present(launch)
+    /// Pairs queued launches with pristine attached welcome windows, then
+    /// requests one fresh window for each launch still waiting. Called whenever
+    /// a window registers/attaches, a handler is installed or a launch queues.
+    private func processPendingLaunches() {
+        guard let openWindowHandler, hasRegisteredFirstPresenter else { return }
+
+        while !pendingLaunches.isEmpty, let welcome = welcomePresenter() {
+            let launch = pendingLaunches.removeFirst()
+            switch launch.kind {
+            case .welcome:
+                // An attached pristine window already satisfies a new-window
+                // request made before startup finished.
                 continue
+            case .file, .missingFile, .unavailableRecent:
+                if let path = launch.filePath {
+                    let canonical = RecentDocumentsStore.canonicalPath(for: URL(fileURLWithPath: path))
+                    if focusIfOpen(path: canonical) { continue }
+                    pendingPaths.remove(canonical)
+                }
+                welcome.present(launch)
+            case .unsupportedFile:
+                welcome.present(launch)
             }
-            enqueueOrOpen(launch)
+        }
+
+        // Every remaining launch needs its own fresh, plain window. A requested
+        // window is a welcome window like any other; when it registers, the
+        // head of this queue is presented into it. Requesting once per pending
+        // launch keeps repeated flushes from over-requesting.
+        while pendingLaunches.count > pendingWindowRequests {
+            pendingWindowRequests += 1
+            openWindowHandler()
         }
     }
 
@@ -242,7 +290,7 @@ final class ReaderWindowRouter {
         if let path = presenter.presentedPath {
             pendingPaths.remove(path)
         }
-        flushPendingLaunches()
+        processPendingLaunches()
     }
 
     /// Called when a coordinator's window closed; any unconsumed grant for a
@@ -253,16 +301,24 @@ final class ReaderWindowRouter {
         if let path = presenter.presentedPath,
            !livePresenters.contains(where: { $0.presentedPath == path }) {
             pendingPaths.remove(path)
-            if let open = sessionOpens.removeValue(forKey: path), open.ownsSecurityScope {
-                open.url.stopAccessingSecurityScopedResource()
-            }
+            releaseSessionOpen(forPath: path)
         }
     }
 
     // MARK: - Menu actions
 
+    /// File → New Window: one explicit empty window.
     func newWindow() {
-        enqueueOrOpen(.welcome)
+        if hasRegisteredFirstPresenter, let openWindowHandler {
+            // Count the request so its first window is kept although it stays
+            // pristine; any additional window SwiftUI creates is dismissed.
+            pendingWindowRequests += 1
+            openWindowHandler()
+            return
+        }
+        // Before the first window registers, that initial window is the new
+        // empty window this request asks for.
+        pendingLaunches.append(.welcome)
     }
 
     /// Cmd+O: choose one or more CHM files, then route each to its window.

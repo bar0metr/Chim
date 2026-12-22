@@ -15,10 +15,12 @@ struct ChimApp: App {
     }
 
     var body: some Scene {
-        WindowGroup(id: ReaderWindowRouter.windowGroupID, for: DocumentLaunch.self) { $launch in
-            ReaderWindowHost(launch: launch)
-        } defaultValue: {
-            DocumentLaunch.welcome
+        WindowGroup(id: ReaderWindowRouter.windowGroupID) {
+            // Every window is born as a welcome window; the router presents a
+            // pending file launch into it as soon as it attaches. Passing a
+            // value to openWindow(id:value:) made macOS 27 create both a
+            // default welcome window and a value window for one request.
+            ReaderWindowHost(launch: .welcome)
         }
         .defaultSize(width: 1040, height: 720)
         .commands {
